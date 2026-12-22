@@ -31,6 +31,9 @@ small { font-size: 13px; color: var(--soft); }
 #map .maplibregl-ctrl-group { background: var(--solid); border: 1px solid var(--edge); border-radius: var(--small); box-shadow: none; }
 #map .maplibregl-ctrl-group button { border-radius: 0; }
 #map .maplibregl-ctrl-group button + button { border-top-color: var(--edge); }
+#map button.others { display: grid; place-items: center; padding: 0; min-height: 0; color: var(--text); }
+#map button.others:hover { background: var(--lift); }
+#map button.others[aria-pressed=true] { color: var(--leaf); background: var(--lift); }
 :root:not([data-theme=light]) #map .maplibregl-ctrl-icon, :root:not([data-theme=light]) #map .maplibregl-ctrl-attrib-button { filter: invert(0.9); }
 
 /* Buttons, on their own or joined into a bar */
@@ -101,7 +104,7 @@ input[type=checkbox] { accent-color: var(--main); width: 17px; height: 17px; mar
 .pace + .step { border-left: 0 !important; }
 
 /* The card */
-#card { top: var(--gap); right: var(--gap); width: 376px; max-height: calc(100% - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+#card { top: var(--gap); right: var(--gap); width: 376px; max-height: calc(100% - 2 * var(--gap)); overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 #card > * + * { margin-top: 14px; }
 #card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 #card header .quiet { margin: -4px -6px 0 0; }
@@ -201,6 +204,7 @@ details:not(.trip) summary { color: var(--soft); font-size: 14px; }
 #banner { top: var(--gap); left: 0; right: 0; width: max-content; margin: 0 auto; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 7px 7px 7px 14px; max-width: calc(100vw - 24px); background: var(--solid); }
 .noscript { position: fixed; inset: 40% 20px auto; text-align: center; }
 
+@media (min-width: 761px) { .card-open .maplibregl-ctrl-bottom-right { right: calc(376px + var(--gap)); } }
 @media (max-width: 1080px) and (min-width: 761px) { .card-open #list { display: none; } }
 @media (max-width: 760px) {
   :root { --gap: 8px; }
@@ -210,7 +214,7 @@ details:not(.trip) summary { color: var(--soft); font-size: 14px; }
   .card-open #list { display: none; }
   .opener { width: 48px; min-height: 48px; }
   #card { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56vh; border-radius: var(--big) var(--big) 0 0; border-width: 1px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
-  .card-open .maplibregl-ctrl-bottom-right, .list-open .maplibregl-ctrl-bottom-right { bottom: auto; top: 0; }
+  .card-open .maplibregl-ctrl-bottom-right, .list-open .maplibregl-ctrl-bottom-right { bottom: auto; top: var(--gap); }
   input:not([type=checkbox]), select, textarea { font-size: 16px; }
   .dot { width: 22px; height: 22px; }
   .dot.soft { width: 16px; height: 16px; }

@@ -29,5 +29,6 @@ export const ICONS = {
   loop: "M19 12a7 7 0 1 1-2.2-5.1M17.5 3v4.5H13",
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
   file: "M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14",
+  trails: "M12 3v18M12 5h6l2.5 2.5L18 10h-6M12 12H6l-2.5 2L6 16h6",
   copy: "M9 9h11v11H9zM15 9V4H4v11h5",
 };

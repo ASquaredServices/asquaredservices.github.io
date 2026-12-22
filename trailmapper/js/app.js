@@ -16,7 +16,7 @@ export const state = {
   sort: ["total", "nature"].find((k) => k === store.get("sort")) || "miles", down: store.get("down", false),
   time: store.get("time", null), day: [6, 0].includes(new Date().getDay()) ? (new Date().getDay() ? 1 : 2) : 0,
   show: "all", home: store.get("home", null) || CONFIG.home, pace: store.get("pace", CONFIG.pace),
-  theme: store.get("theme", "dark"), flipped: store.get("flipped", []), place: null, placing: false, places: [],
+  theme: store.get("theme", "dark"), others: store.get("others", false), flipped: store.get("flipped", []), place: null, placing: false, places: [],
   open: innerWidth > 760, editing: false, homeMenu: false, trips: { there: false, back: false },
 };
 let map, transit, homePin;
@@ -129,14 +129,10 @@ function plan() {
   draw();
 }
 
-// The trails to show when zoomed out. The overview file is rough, so where a
-// run follows the same trail, its exact line is used instead.
-function overview(rough) {
-  const exact = [];
-  for (const { path, kindList } of state.runs) {
-    kindList.forEach((k, i) => { if (k < 2) return; if (i && kindList[i - 1] >= 2) exact.at(-1).push(path[i + 1]); else exact.push([path[i], path[i + 1]]); });
-  }
-  const away = lineIndex(exact), rest = [];
+// The other trails to show when zoomed out. The overview file is rough, so
+// the stretches that a run already covers are left out.
+function otherTrails(rough) {
+  const away = lineIndex(state.runs.filter((r) => r.path).map((r) => r.path)), rest = [];
   for (const line of rough) {
     let piece = [];
     for (const p of spaced(line, 60)) {
@@ -147,7 +143,7 @@ function overview(rough) {
     }
     if (piece.length > 4) rest.push(piece);
   }
-  return [...exact, ...rest];
+  return rest;
 }
 
 // ---------------------------------------------------------------- List
@@ -444,7 +440,7 @@ function hover(slug, point) {
   }
 }
 
-// Routes stay off the map until someone picks a run or a neighborhood.
+// Runs are thin green lines until someone picks one, or a neighborhood.
 function markMap() {
   if (!map) return;
   const { fits } = state.place ? arranged() : { fits: [] };
@@ -519,7 +515,7 @@ function finishEdit(slug) {
 
 async function start() {
   document.documentElement.dataset.theme = state.theme;
-  map = new RunMap("map", state.theme, {
+  map = new RunMap("map", { theme: state.theme, others: state.others }, {
     onPick: (slugs) => {
       if (state.editing) return;
       // Clicking again where runs overlap moves on to the next one.
@@ -527,6 +523,7 @@ async function start() {
     },
     onPlace: (place) => { if (!state.editing) setPlace(place); },
     onHover: (slug, point) => { if (!state.editing) hover(slug, point); },
+    onOthers: (on) => { state.others = on; store.set("others", on); },
     onStuck: () => banner("The background map isn't loading. Your runs still work.", () => banner(null), "OK"),
   });
   if (new URLSearchParams(location.search).has("debug")) window.trailmapper = { state, map };
@@ -537,7 +534,7 @@ async function start() {
   getJSON("data/places.json").then((d) => { state.places = d.places.map(([name, lat, lon, kind]) => ({ name, lat, lon, kind, radius: REACH[kind] || 1200 })); }).catch((e) => console.warn("No neighborhoods:", e.message));
   placeHome();
   await loadRuns();
-  getJSON("data/trails.json").then((d) => map.addTrails(overview(d.lines.map((line) => decodeLine(line, 1e4))))).catch((e) => console.warn("No trail overview:", e.message));
+  getJSON("data/trails.json").then((d) => map.addTrails(otherTrails(d.lines.map((line) => decodeLine(line, 1e4))))).catch((e) => console.warn("No trail overview:", e.message));
   const wanted = location.hash.slice(1);
   if (state.runs.some((r) => r.slug === wanted)) choose(wanted);
   else {

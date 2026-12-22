@@ -2,6 +2,8 @@
 
 A map and catalog of runs around Boston. It is plain HTML, CSS and JavaScript with no build step, so the folder works anywhere files can be served.
 
+On the map, runs are green and everything else stays neutral. The signpost button above the zoom buttons shows other trails too, in a paler green. When a run is picked, its street stretches turn orange.
+
 ## Add or change a run on the site
 
 1. Click **Add run**. To change a run, open it and click **Edit** or **Fix it**.
