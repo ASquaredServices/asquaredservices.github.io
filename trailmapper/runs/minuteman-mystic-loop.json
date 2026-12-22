@@ -5,20 +5,23 @@
   "finish": "Alewife station",
   "done": true,
   "status": "check",
-  "miles": 4.81,
-  "natureness": 84,
-  "onTrail": 81,
+  "miles": 4.79,
+  "natureness": 73,
+  "onTrail": 84,
   "inGreen": 86,
+  "trees": 55,
+  "highway": 25,
+  "paved": 27,
+  "lights": 6,
   "pros": [
-    "All separated trail"
+    "Mostly trail"
   ],
   "cons": [
     "Crowded",
-    "No midpoints",
-    "Takes some roads"
+    "Main roads",
+    "No midpoints"
   ],
-  "notes": "Pretty much fully trail, with limited crosswalks.",
-  "first": {"miles":4.75,"travel":60},
-  "line": "cnwaGlueqL_Bz@c@Dg@d@`ApIuA?kAv@sA\\s@v@aE|AwBr@{BPyAl@Wf@w@b@eb@tPeDz@kGz@cCv@{C|AyAjAwErF_ChBsBdAqIfBe@o@t@uBc@k@J[iE{GFIqDmKmH_I}KmIWg@Q}@H_@RCBc@HWg@eAhCLzAi@xAqAhCwDhDaBhCiBxBsBhAiBfAaEMKf@sAj@qFDgFc@wEC}AXwAr@c@D_ArCOTeAnC\\p@KfBR|BAtCi@xAaAfDWb@`@nC`AlH|Fj@aB|BfBdBn@`DVlCM?x@|BDxB\\tCzA`FfEm@hAPVNYpBrDb@tBHrC`@OP~B|A|FxEtGxA|AgA|GlBs@r@w@rA]`As@~ACaAqIf@e@b@E~A{@",
-  "kinds": "3*24,0*14,1*2,3*30,1,3*9,1*6,3*15"
+  "notes": "Up the Minuteman, over to the Mystic and back along Alewife Brook. Nearly all trail, with few crosswalks.",
+  "line": "qowaGfveqLuAf@g@d@`ApIuA?kAv@sA\\s@v@aE|AwBr@{BPyAl@Wf@w@b@eb@tPeDz@kGz@cCv@{C|AyAjAwErF_ChBsBdAqIfBe@o@t@uByAiCHMqCkEFIqDmKmH_I}KmIWg@Q}@H_@RCBc@HWg@eAhCLzAi@xAqAhCwDhDaBhCiBxBsBhAiBfAaEMKf@sAj@qFDgFc@wEC}AXwAr@c@D_ArCOTeAnC\\p@KfBR|BAtCi@xAaAfDWb@`@nC`AlH|Fj@aB|BfBdBn@`DVlCM?x@|BDxB\\tCzA`FfEm@hAPVNYNTFKZf@TOVBf@zAl@nDVlFxA|FzA`C~E~FgA|GlBs@r@w@rA]`As@~ACaAqIf@e@tAg@",
+  "kinds": "3*23,0*14,1*2,3*30,1,3*9,1*6,3*17"
 }

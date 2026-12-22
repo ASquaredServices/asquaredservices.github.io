@@ -5,19 +5,20 @@
   "finish": "Airport station",
   "done": true,
   "status": "check",
-  "miles": 2.6,
-  "natureness": 45,
-  "onTrail": 45,
+  "miles": 2.61,
+  "natureness": 34,
+  "onTrail": 46,
   "inGreen": 46,
-  "pros": [
-    "70% separated trail"
-  ],
+  "trees": 16,
+  "highway": 44,
+  "paved": 64,
+  "lights": 7,
   "cons": [
-    "Short for the travel time",
-    "Hard scheduling"
+    "Long trip",
+    "Tricky transit",
+    "City streets"
   ],
-  "notes": "We did this unprepared. Decent run, but a lot of unpleasant-ish street running.",
-  "first": {"miles":2.75,"travel":90},
-  "line": "cswaGxfrpLl@eAJcANKD}AhBUCUZGEa@tEcA@k@vD}DuJmSfGeGBi@_CyEMa@n@cFb@g@Ug@TgBz@uDpBuEhC}DhBmBrDiCvJaFFi@pEsBLi@Z[pB`@Hk@`@?fAm@xJuEfAEpBd@DSfBv@xAfAjQbTdEeHlARZt@jClCJ`@a@hABn@hAdAhC~D~EhFlExF",
-  "kinds": "0*15,2*5,3*11,0*3,1,0*7,3*10"
+  "notes": "A decent short run, but the street sections aren't pleasant.",
+  "line": "yrwaGtdrpLQKEUXaCf@E?m@lJqB@k@vD}DuJmSbCsBxBcCGCPIBi@_CyEMa@n@cFb@g@Ug@TgBz@uDpBuEhC}DhBmBrDiCvJaFFi@pEsBLi@Z[pB`@Hk@bBu@z@g@GYZQHXvEeCEMjBYlADpAZnBz@xAfAjQbTHQ\\Bt@_Bj@k@Ae@|@eBlARZt@jClCJ`@a@hABn@hAdA|D|FjDjDlDjE",
+  "kinds": "2*3,0*12,2*5,3*11,0*2,1*7,0*11,3*10"
 }

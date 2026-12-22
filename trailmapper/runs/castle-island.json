@@ -5,21 +5,25 @@
   "finish": "JFK/UMass station",
   "done": false,
   "status": "check",
-  "miles": 5.57,
-  "natureness": 69,
-  "onTrail": 64,
-  "inGreen": 74,
+  "miles": 5.56,
+  "natureness": 54,
+  "onTrail": 67,
+  "inGreen": 73,
+  "trees": 24,
+  "highway": 1,
+  "paved": 40,
+  "lights": 1,
   "pros": [
-    "Public transit",
-    "Scenic"
+    "Great views",
+    "Near transit"
   ],
   "cons": [
-    "No midpoints or shortcuts",
-    "No destination",
-    "Crowded"
+    "Crowded",
+    "Main roads",
+    "No midpoints",
+    "No destination"
   ],
-  "notes": "Much of this is crowded or on busy streets.",
-  "first": {"miles":5.5,"travel":65},
-  "line": "aemaGtgupLv@mFKEtBqN`AwBAe@sA}AAYnA}BFJpHuMDFJc@zJiQDKIKjCaFG{WAqDKmWO?Es@FSCcGCyIUeKOa]HG?_@^CEs@YSm@iAMm@?u@tB}Hh@cAGSJOoAgDq@oCk@{FUmHGcJLiCVc@FNjAyB?qGhBy@rBkC~@]z@Gz@JbDnAlA?dAX`HrCzGrEhEhE?r@X\\MzBi@rFkAvF{ApEwHrPx@z@Ld@x@jOzAxH|BfInFvNvBzHMDhAjF^jDLA?zEo@nGPFwAtJ[zDKhELzNj@zCr@zBrCpFxEfFGRx@j@vEjBtD`@Aj@tG@dEf@jBlAhBfDx@Sp@RhBSRf@CVc@jBn@ZJ\\P?B`A",
-  "kinds": "0*17,1,0*3,2*2,3*5,1*2,3*6,1*10,3*27,1*4,3*20,1,0*9"
+  "notes": "Out through South Boston to the harbor. It's scenic, but much of the way is crowded or on busy streets.",
+  "line": "{dmaGjeupLbBwLFLz@oFvAgC?KmB}B|JmQDFJc@nPeZ[[Seh@K@EyJO?Es@FSCcGCyIUeKOa]HG?_@^CEs@YSm@iAMm@?u@tB}Hh@cAGSJOoAgDq@oCk@{FUmHGcJLiCVc@FNjAyB?qGhBy@rBkC~@]z@Gz@JbDnAlA?dAX`HrCzGrEhEhE?r@X\\MzBi@rFkAvF{ApEwHrPx@z@Ld@x@jOzAxH|BfI|GhRdC~Jb@vCNbEKvCi@|EPFwAtJe@xH@lKP|E`AdE`BpDrBbDlDpDGRPLrEvB`Fr@Aj@tG@dEf@jBlAhBfD\\OLVXMnCMRf@CVc@jBn@ZJ\\P?B`A",
+  "kinds": "0*16,2*2,3*5,1*2,3*6,1*10,3*49,1*3,0*8"
 }

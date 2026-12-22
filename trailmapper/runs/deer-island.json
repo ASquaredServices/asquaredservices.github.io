@@ -5,23 +5,26 @@
   "finish": "Point Shirley, Winthrop",
   "done": false,
   "status": "check",
-  "miles": 4.09,
-  "natureness": 66,
+  "miles": 4.05,
+  "natureness": 59,
   "onTrail": 61,
-  "inGreen": 72,
+  "inGreen": 73,
+  "trees": 29,
+  "highway": 0,
+  "paved": 11,
+  "lights": 0,
   "pros": [
-    "Beautiful view",
-    "Not busy",
-    "Good trail"
+    "Great views",
+    "Quiet",
+    "Mostly trail"
   ],
   "cons": [
-    "Requires bus ride, long trip",
+    "Long trip",
+    "Main roads",
     "No midpoints",
-    "No destination",
-    "Some on main road"
+    "No destination"
   ],
-  "notes": "The facility doesn't make the island bad, it is still nice either way. Also, driving is much faster.",
-  "first": {"miles":3.75,"travel":140},
-  "line": "elqaG~ddpLlFtAIz@hA`@nOtBhAj@l@BlScHtBcAv@wAzAoEd@s@lCOx@]HR\\i@|AiFvAgDdAkAx@g@jC]xAsAfAsC`@?l@iA|BkClAyBbB_FTaBd@kAfBwB|BgBKcBLOxGu@rEcED[YyAPEUmABc@b@w@bB_Aj@uCt@_BG_@sAKgAXUSmBRmGzA{Gv@mBMcAkAm@WWe@_@AuSjLcEpE}D`ILLEVkBlD_@jC?hAjDvHFbBKtAyD|Nq@fEGrB`@t@B`@jAhAq@nB{AjD_CdAySzGiBq@oOuBiAa@H{@mFuA",
+  "notes": "A lap of the island with great harbor views. The treatment plant doesn't spoil it. Driving is much faster than the bus.",
+  "line": "mjqaGledpLtDfAIz@hA`@nOtBhAj@l@BlScHtBcAv@wAzAoEd@s@lCOx@]HR\\i@|AiFvAgDdAkAx@g@jC]xAsAfAsC`@?l@iA|BkClAyBbB_FTaBd@kAfBwB|BgBKcBLOxGu@rEcED[YyAPEUmABc@b@w@bB_Aj@uCt@_BG_@sAKgAXUSmBRmGzA{Gv@mBMcAkAm@WWe@_@AuSjLcEpE}D`ILLEVkBlD_@jC?hAjDvHFbBKtAyD|Nq@fEGrB`@t@B`@jAhAq@nB{AjD_CdAySzGiBq@oOuBiAa@H{@uDgA",
   "kinds": "0*2,1,0*4,1*7,3*58,1*4,0*3,1,0*2"
 }

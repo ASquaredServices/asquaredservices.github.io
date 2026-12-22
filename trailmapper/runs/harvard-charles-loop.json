@@ -5,20 +5,25 @@
   "finish": "Harvard station",
   "done": true,
   "status": "check",
-  "miles": 4.79,
-  "natureness": 69,
-  "onTrail": 51,
-  "inGreen": 86,
+  "miles": 4.83,
+  "natureness": 61,
+  "onTrail": 72,
+  "inGreen": 90,
+  "trees": 38,
+  "highway": 42,
+  "paved": 20,
+  "lights": 7,
   "pros": [
-    "Nature, riverside",
-    "Public transit"
+    "Waterfront",
+    "In nature",
+    "Near transit"
   ],
   "cons": [
-    "Some on main roads",
-    "Must full send 5 miles",
+    "Main roads",
+    "No midpoints",
     "No destination"
   ],
-  "first": {"miles":5,"travel":40},
-  "line": "g_saGjqaqLbS`Pe@lBmApBuApAaEpCqBtBaDdEDHs@lAFPoBpE}@vDYlCGlDJpC\\lCr@bCpCrERpAAdAj@N`@`@b@bBhGWLLh@DB]RgA|CYfCTnCnApBvBxErJvGhJnAdDZjCEbC{@`GQxCL~CZ`BJGt@nBrChEdKxKl@J\\YLa@\\_HeDoFeA_Ci@B_@yDgEcEY}@@y@lBoARg@A_@m@sBPwDSwAcAyD_A_BUmAeAYOYk@]Uk@w@m@wAoCo@Wc@{@u@wBy@{DaAgHqAkDeBsBmBgAuBa@cBB}A^yAz@eChDwAfA{ANk@[g@{@s@qCSaBMkCPaFl@gCnAsCzAkBlBgApCc@vDKp@YbA}@h@}@^eAhBqHB_@IW{EaECJe@m@cSaP",
-  "kinds": "0,1*21,3,0*4,1*15,3*63,1,3*2,0"
+  "notes": "A river loop from Harvard Square to Arsenal Street. Once you start, you're in for the whole five miles.",
+  "line": "g_saGjqaqLtBpBTt@r@ArIzGM^vAdAHZ\\Ub@`@q@pBoChDkErCsDdEsB`D{BxEs@tBi@bDS~Fb@xFj@xBr@tAjCjDlA~@Qh@QxA`@`BhGWLLh@DB]Ly@bJz@`CdArB`CvDtHlGxInAdDZjCEbC{@`GQxCL~CZ`BJGt@nBrChEdKxKl@J\\YLa@\\_HeDoFeA_Ci@B_@yDgEcEY}@@y@lBoARg@A_@m@sBPwDSwAcAyD_A_BUmAeAYOYk@]Uk@w@m@wAoCo@Wc@{@u@wBy@{DaAgHqAkDeBsBmBgAuBa@cBB}A^yAz@eChDwAfA{ANk@[g@{@s@qCSaBMkCPaFl@gCnAsCzAkBlBgApCc@vDKp@YbA}@h@}@^eAhBqHB_@IW{EaECJc@a@]TI[wAeAL_@sI{Gs@@Uu@uBqB",
+  "kinds": "0,3*2,0,3*22,0*4,1*14,3*63,1,3*6,0,3*2,0"
 }

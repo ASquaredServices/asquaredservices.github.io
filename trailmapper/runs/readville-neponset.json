@@ -5,21 +5,24 @@
   "finish": "Ashmont station",
   "done": false,
   "status": "check",
-  "check": "It was traced from a map screenshot. The slides say 5.5 miles, but the route drawn there measures about 4.5.",
-  "miles": 4.49,
-  "natureness": 60,
-  "onTrail": 53,
-  "inGreen": 67,
+  "check": "The slides say 5.5 miles, but the route drawn there is about 4.5.",
+  "miles": 4.48,
+  "natureness": 61,
+  "onTrail": 72,
+  "inGreen": 77,
+  "trees": 27,
+  "highway": 10,
+  "paved": 4,
+  "lights": 4,
   "pros": [
-    "River!",
-    "All separated trail"
+    "Waterfront",
+    "Mostly trail"
   ],
   "cons": [
-    "No midpoints",
-    "Hard scheduling"
+    "Tricky transit",
+    "No midpoints"
   ],
-  "notes": "We loved the version that goes to Quincy, what about the further-out way?",
-  "first": {"miles":5.5,"travel":100},
-  "line": "uu{`GblaqLMQ|Bb@jBqBA[wHqGaCqBcGiFuDwDoAeBgAwB_D_JcC{EHIgBiEu@cFCsCJqBtB{KRkEGuBWoBcB_FiDgIGFOLGMc@mB}AmDuDmEJOcCkC_GuGGJoB}BwCm@Ho@Is@Ik@kCCiCMTAB{@f@{@TeAPsGKoASe@{@e@uEZmCc@qBwAg@}@WuA@aD`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBu@qGWeC?sBwAmVwAgEUqBO_@OEcAiGWYsA[s@D?S_@EGWgOaCsk@}KKFqGmAKUBmBK_Ag@c@]A{@^",
-  "kinds": "1*3,0*2,1,3*7,0*2,1*2,0,1*6,3*5,1*2,0,1,3*4,2*2,3*33,1*3,0*14"
+  "notes": "The Neponset again, from farther out this time.",
+  "line": "ev{`GnkaqLFOd@XvARdBiBA[wHqGaCqBcGiFuDwDoAeBgAwB_D_JaEaIu@aCi@oDOwDf@mE`BaITkDQwDs@cDaC}FyBeEc@mB}AmDeTqVwCm@Ho@Is@Ik@kCCiCMTAB{@f@{@TeAPsGKoASe@{@e@uEZmCc@qBwAg@}@WuA@aD`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBu@qGWeC?sBwAmVwAgEUqBO_@OEcAiGWYsA[oAPGSyGeAIEEe@[KmFy@Bo@OE[PaBS_A[Mc@OHGj@{b@oIKFqGmAKUBmBK_Ag@c@k@D",
+  "kinds": "1*4,0*2,1,3*22,2*2,3*33,1*3,0*7,3*8,0*8"
 }

@@ -5,19 +5,22 @@
   "finish": "Alewife station",
   "done": true,
   "status": "check",
-  "miles": 6.45,
-  "natureness": 89,
-  "onTrail": 85,
-  "inGreen": 93,
+  "miles": 6.42,
+  "natureness": 69,
+  "onTrail": 87,
+  "inGreen": 94,
+  "trees": 45,
+  "highway": 40,
+  "paved": 30,
+  "lights": 7,
   "pros": [
-    "Along the river",
-    "All separated trail"
+    "Waterfront",
+    "Mostly trail"
   ],
   "cons": [
     "No midpoints"
   ],
-  "notes": "Goes along the Mystic and \"Little\" rivers.",
-  "first": {"miles":6.5,"travel":50},
-  "line": "gzvaGxhypLcCLyCGaEE@Vi@NHnAwAn@mAfCUhBM`Di@pDkE|Mu@^sDYSRO|@@j@dArBBbAIz@yBtEInAh@rDtCdIFxCNXOdDiAtCgGfIgFxEi@L{BYqAXq@v@_DvGwI~GWGgA{AUcI?oANy@JHD`AO`A_BtBaBIc@LoDrLsA~Au@b@o@pAsA^GPwB~@qAPkCQuADiB[gAT_@u@O@wF~Dg@a@QD}@tBLdA_ClFwBFKV?VNTx@DVr@DlH_@zBe@rA_A`BiA|Ak@AUlAsA|A}AhCeBjEy@t@i@P{@tDkAnIiBxEn@n@Dj@j@f@c@hDUpOb@B?p@Nj@UbX\\vD@dCX`C~@~D_@lC`AlAv@HT`@S^b@hCfCzFhB|Bj@jAlFdFv@vAn@nCA`ErCOTeAnC\\p@KfBR|BAtCi@xAaAfDWb@`@nC`AlH|Fj@aBfClBlC~@hFA@KP@?x@|BDxB\\tCzA`FfEm@hAPVNYpBrDb@tBHrC`@OP~B|A|FxEtGxA|AgA|GlBs@r@w@rA]`As@~ACaAqIf@e@r@Q",
-  "kinds": "2*2,3,1*2,3*33,1,3*42,1*6,0*8,3*9,1*2,3*20,1,3*10,1*6,3*14"
+  "notes": "Up the Mystic, then along little Alewife Brook. By the water almost the whole way.",
+  "line": "a|vaG~hypLcF?mFALrBwAn@cApB_@~BM`Di@pDkE|M[Xm@DwC[_@`@KrAfA|BBbAIz@yBtEInAh@rDtCdIFxCNXOdDiAtCgGfIgFxEi@L{BYqAXq@v@_DvGwI~GWGgA{AUcI?oANy@JHD`AO`A_BtBaBIc@LoDrLsA~Au@b@o@pAsA^GPwB~@qAPkCQuADiB[gAT_@u@O@wF~Dg@a@QD}@tBLdA_ClFwBFKV?VNTx@DVr@DlH_@zBe@rA_A`BiA|Ak@AUlAsA|A}AhCeBjEy@t@i@P{@tDkAnIiBxEn@n@Dj@j@f@c@hDUpOb@B?p@Nj@UbX\\vD@dCX`C~@~D_@lC`AlAv@HT`@S^b@hCfCzFhB|Bj@jAlFdFv@vAn@nCA`ErCOTeAnC\\p@KfBR|BAtCi@xAaAfDWb@`@nC`AlH|Fj@aBfClBlC~@hFA@KP@?x@|BDxB\\tCzA`FfEm@hAPVNYNTFKZf@TOVBf@zAl@nDVlFxA|FzA`C~E~FgA|GlBs@r@w@rA]`As@~ACaAqIx@i@",
+  "kinds": "2,3*34,1,3*42,1*6,0*8,3*9,1*2,3*20,1,3*10,1*6,3*16"
 }

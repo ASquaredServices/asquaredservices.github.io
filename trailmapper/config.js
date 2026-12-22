@@ -3,7 +3,7 @@
 // =====================================================================
 
 export const CONFIG = {
-  // Where the files live on GitHub, for the "Put it on the site" buttons.
+  // Where the files live on GitHub, for the Publish steps.
   repo: "ASquaredServices/asquaredservices.github.io",
   branch: "main",
   folder: "trailmapper", // "" if Trailmapper gets its own repository
@@ -17,5 +17,4 @@ export const CONFIG = {
 
   // Free, no key needed: https://openfreemap.org
   tiles: "https://tiles.openfreemap.org/planet",
-  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
 };

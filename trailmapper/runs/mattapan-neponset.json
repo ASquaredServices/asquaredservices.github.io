@@ -5,23 +5,27 @@
   "finish": "North Quincy station",
   "done": true,
   "status": "check",
-  "miles": 4.48,
-  "natureness": 76,
+  "miles": 4.46,
+  "natureness": 60,
   "onTrail": 76,
   "inGreen": 75,
+  "trees": 25,
+  "highway": 15,
+  "paved": 30,
+  "lights": 2,
   "pros": [
-    "In a beautiful nature reserve",
-    "Direct public transit access",
-    "Cool old train",
-    "Adjustable length",
-    "Destinations"
+    "In nature",
+    "Vintage trolley",
+    "Near transit",
+    "Extendable",
+    "Destination"
   ],
   "cons": [
-    "Long train ride",
-    "Partially in city"
+    "Long trip",
+    "City streets",
+    "Near highway"
   ],
-  "notes": "Highway section is unpleasant.",
-  "first": {"miles":4.5,"travel":100},
-  "line": "ik~`Ghl|pLKRYUmAkBiBuBSPmFyKJOGMT[Oo@Hc@QqADeC`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBmAwK?sB}AiXI_UMgD_@oCoAqFcAcCmHcMgFyHwCkHuNgVwCeJ}DcQaBoEyEkIkCqDk@i@cD}AaAqAuByKsAsAAcBa@i@T[gCqELQaAoD[j@Q[i@EcC|EK^DJlB{D|BgF~E}III^a@Yf@Vg@Wd@BYZSLt@\\Vh@[vGiKz@a@N}@TI@_@tJmOnJgNxAfCrF}F",
-  "kinds": "0*3,2,0*3,1,3*44,1*2,0*3,2,3*9,1*3,0*9"
+  "notes": "Ride the old trolley out, then follow the Neponset River to Quincy. The stretch by the highway is the weak spot.",
+  "line": "_l~`Grl|pL}AwBiBuBSPmFyKJOGMT[Oo@Hc@QqADeC`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBmAwK?sB}AiXI_UMgD_@oCoAqFcAcCmHcMgFyHwCkHuNgVwCeJ}DcQaBoEyEkIkCqDk@i@cD}AaAqAuByKsAsAAcBa@i@T[gCqELQaAoD[j@Q[i@EcC|EK^DJlB{D|BgF~E}III^a@Yf@Vg@Wd@BYZSLt@\\Vh@[vGiKz@a@N}@TI@_@tJmOnJgN~ArCf@o@CGfDmD",
+  "kinds": "0,2,0*3,1,3*44,1*2,0*3,2,3*9,1*3,0*11"
 }

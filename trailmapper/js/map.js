@@ -1,102 +1,162 @@
-// The map: a dark base that plays down roads and brings out paths and parks,
-// with the runs drawn on top.
+// The map: a quiet gray base where only trails are green, with the chosen run
+// drawn on top.
 
 import * as maplibre from "../vendor/maplibre-gl.mjs";
 import { CONFIG } from "../config.js";
 
-const INK = {
-  land: "#0b1312", park: "#173526", wood: "#13301f", marsh: "#153229", sand: "#1d211a", water: "#10304a", stream: "#1b4a69",
-  road: "#1c2827", bigRoad: "#273533", rail: "#2a3836", path: "#6cbf9a", footpath: "#45705d", building: "#101b19",
-  place: "#8b9f98", faint: "#5e726b", waterName: "#5b93b3", halo: "#0b1312",
+export const INK = {
+  dark: {
+    land: "#35373b", park: "#3d3f43", wood: "#3a3c40", wet: "#383c42", sand: "#403f3b", water: "#263b55", stream: "#30496a", building: "#404247",
+    road: "#4a4d53", bigRoad: "#5f6269", highway: "#77715f", rail: "#51545a", footpath: "#5b5e65",
+    path: "#62b980", palePath: "#5e7f6b", trail: "#3ee07f", street: "#ffb340", casing: "#1a1c1f",
+    place: "#d8dade", faint: "#a0a4ab", waterName: "#86a6cb", pathName: "#94d0a9", halo: "#35373b", ends: "#ffffff", area: "#ffffff",
+  },
+  light: {
+    land: "#e6e5e1", park: "#dddcd7", wood: "#d8d7d2", wet: "#dadcdd", sand: "#e4ded0", water: "#a8c1da", stream: "#a8c1da", building: "#d9d7d2",
+    road: "#f3f2ef", bigRoad: "#fbfaf7", highway: "#dccfae", rail: "#c3c2be", footpath: "#cbc9c4",
+    path: "#4d9f68", palePath: "#a9c4b0", trail: "#0f9a4a", street: "#d9730d", casing: "#ffffff",
+    place: "#3b3d42", faint: "#74777d", waterName: "#4c6f95", pathName: "#3a7a50", halo: "#eceae6", ends: "#1f2124", area: "#1f2124",
+  },
 };
-export const NATURE = [[0, "#ff9f43"], [35, "#f6c945"], [65, "#a8e05f"], [100, "#3fe0a0"]];
-export const UNKNOWN = "#9aaca5";
-
-export function natureColor(n) {
-  if (n === null || n === undefined) return UNKNOWN;
-  let i = 1;
-  while (i < NATURE.length - 1 && n > NATURE[i][0]) i++;
-  const [a, from] = NATURE[i - 1], [b, to] = NATURE[i], t = Math.max(0, Math.min(1, (n - a) / (b - a)));
-  const channel = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16);
-  return "#" + [0, 1, 2].map((k) => Math.round(channel(from, k) * (1 - t) + channel(to, k) * t).toString(16).padStart(2, "0")).join("");
-}
 
 const grow = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];
 const kind = (...names) => ["match", ["get", "class"], names, true, false];
-
 const TRAIL = ["match", ["get", "subclass"], ["cycleway", "path", "bridleway"], true, false];
+const ROUND = { "line-cap": "round", "line-join": "round" };
+const PLACES = ["neighborhoods", "towns"];
 
-function baseStyle() {
+// Every layer, for one set of colors. With `faded`, trails step back so that
+// the chosen run stands out.
+function baseLayers(ink, faded) {
   const base = (id, type, layer, extra) => ({ id, type, source: "base", "source-layer": layer, ...extra });
   const text = (size, color, more) => ({
-    layout: { "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": size, "text-max-width": 7, ...more },
-    paint: { "text-color": color, "text-halo-color": INK.halo, "text-halo-width": 1.4 },
+    layout: { "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]], "text-font": ["Overpass"], "text-size": size, "text-max-width": 7, ...more },
+    paint: { "text-color": color, "text-halo-color": ink.halo, "text-halo-width": 1.4 },
   });
-  return {
-    version: 8,
-    glyphs: CONFIG.glyphs,
-    sources: {
-      base: {
-        type: "vector", url: CONFIG.tiles,
-        attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      },
-    },
-    layers: [
-      { id: "land", type: "background", paint: { "background-color": INK.land } },
-      base("wood", "fill", "landcover", { filter: kind("wood"), paint: { "fill-color": INK.wood } }),
-      base("grass", "fill", "landcover", { filter: kind("grass"), paint: { "fill-color": INK.park, "fill-opacity": 0.55 } }),
-      base("marsh", "fill", "landcover", { filter: kind("wetland"), paint: { "fill-color": INK.marsh } }),
-      base("sand", "fill", "landcover", { filter: kind("sand"), paint: { "fill-color": INK.sand } }),
-      base("park", "fill", "park", { paint: { "fill-color": INK.park } }),
-      base("cemetery", "fill", "landuse", { filter: kind("cemetery"), paint: { "fill-color": INK.park, "fill-opacity": 0.5 } }),
-      base("water", "fill", "water", { filter: ["!=", ["get", "brunnel"], "tunnel"], paint: { "fill-color": INK.water } }),
-      base("streams", "line", "waterway", { minzoom: 11, paint: { "line-color": INK.stream, "line-width": grow(11, 0.5, 16, 2.5) } }),
-      base("buildings", "fill", "building", { minzoom: 14.5, paint: { "fill-color": INK.building } }),
-      base("roads", "line", "transportation", {
-        minzoom: 11.5, filter: kind("minor", "service", "tertiary"),
-        paint: { "line-color": INK.road, "line-width": grow(11.5, 0.3, 14, 1.2, 18, 9) },
-      }),
-      base("big-roads", "line", "transportation", {
-        minzoom: 8, filter: kind("secondary", "primary", "trunk", "motorway"),
-        layout: { "line-cap": "round" }, paint: { "line-color": INK.bigRoad, "line-width": grow(8, 0.4, 13, 1.6, 18, 11) },
-      }),
-      base("rail", "line", "transportation", { minzoom: 11, filter: kind("rail", "transit"), paint: { "line-color": INK.rail, "line-width": grow(11, 0.5, 16, 1.6), "line-dasharray": [4, 2] } }),
-      // Sidewalks and plazas stay faint, so real trails stand out.
-      base("footpaths", "line", "transportation", {
-        minzoom: 14, filter: ["all", kind("path"), ["!", TRAIL]],
-        paint: { "line-color": INK.footpath, "line-width": grow(14, 0.5, 18, 2.5), "line-opacity": 0.8 },
-      }),
-      base("paths", "line", "transportation", {
-        filter: ["any", kind("track"), ["all", kind("path"), TRAIL]],
-        layout: { "line-cap": "round" }, paint: { "line-color": INK.path, "line-width": grow(12, 0.8, 15, 2.2, 18, 4), "line-opacity": 0.9 },
-      }),
-      base("water-names", "symbol", "water_name", { minzoom: 10, ...text(11, INK.waterName, { "text-letter-spacing": 0.08 }) }),
-      base("river-names", "symbol", "waterway", { minzoom: 12, ...text(11, INK.waterName, { "symbol-placement": "line", "text-letter-spacing": 0.12 }) }),
-      base("park-names", "symbol", "park", { minzoom: 12.5, filter: ["has", "name"], ...text(11, "#74b395") }),
-      base("path-names", "symbol", "transportation_name", { minzoom: 13.5, filter: kind("path", "track"), ...text(11, "#7fb79d", { "symbol-placement": "line" }) }),
-      base("road-names", "symbol", "transportation_name", { minzoom: 14.5, filter: kind("minor", "tertiary", "secondary", "primary", "trunk"), ...text(10.5, INK.faint, { "symbol-placement": "line" }) }),
-      base("neighborhoods", "symbol", "place", { minzoom: 12, filter: kind("suburb", "neighbourhood", "quarter", "village"), ...text(11, INK.faint, { "text-letter-spacing": 0.06 }) }),
-      base("towns", "symbol", "place", { minzoom: 8, maxzoom: 14.5, filter: kind("city", "town"), ...text(grow(9, 11, 13, 15), INK.place) }),
-    ],
-  };
+  const path = faded ? ink.palePath : ink.path;
+  return [
+    { id: "land", type: "background", paint: { "background-color": ink.land } },
+    base("wood", "fill", "landcover", { filter: kind("wood"), paint: { "fill-color": ink.wood } }),
+    base("grass", "fill", "landcover", { filter: kind("grass"), paint: { "fill-color": ink.park, "fill-opacity": 0.6 } }),
+    base("marsh", "fill", "landcover", { filter: kind("wetland"), paint: { "fill-color": ink.wet } }),
+    base("sand", "fill", "landcover", { filter: kind("sand"), paint: { "fill-color": ink.sand } }),
+    base("park", "fill", "park", { paint: { "fill-color": ink.park } }),
+    base("cemetery", "fill", "landuse", { filter: kind("cemetery"), paint: { "fill-color": ink.park, "fill-opacity": 0.6 } }),
+    base("water", "fill", "water", { filter: ["!=", ["get", "brunnel"], "tunnel"], paint: { "fill-color": ink.water } }),
+    base("streams", "line", "waterway", { minzoom: 11, paint: { "line-color": ink.stream, "line-width": grow(11, 0.5, 16, 2.5) } }),
+    base("buildings", "fill", "building", { minzoom: 14.5, paint: { "fill-color": ink.building } }),
+    base("roads", "line", "transportation", {
+      minzoom: 11.5, filter: kind("minor", "service", "tertiary"),
+      paint: { "line-color": ink.road, "line-width": grow(11.5, 0.3, 14, 1.2, 18, 9) },
+    }),
+    base("big-roads", "line", "transportation", {
+      minzoom: 8, filter: kind("secondary", "primary"),
+      layout: { "line-cap": "round" }, paint: { "line-color": ink.bigRoad, "line-width": grow(8, 0.4, 13, 1.6, 18, 11) },
+    }),
+    base("highways", "line", "transportation", {
+      minzoom: 7, filter: ["all", kind("trunk", "motorway"), ["!=", ["get", "brunnel"], "tunnel"]],
+      layout: { "line-cap": "round" }, paint: { "line-color": ink.highway, "line-width": grow(8, 0.6, 13, 2, 18, 12) },
+    }),
+    base("rail", "line", "transportation", { minzoom: 11, filter: kind("rail", "transit"), paint: { "line-color": ink.rail, "line-width": grow(11, 0.5, 16, 1.6), "line-dasharray": [4, 2] } }),
+    // Sidewalks and plazas stay gray, so real trails stand out.
+    base("footpaths", "line", "transportation", {
+      minzoom: 14, filter: ["all", kind("path"), ["!", TRAIL]],
+      paint: { "line-color": ink.footpath, "line-width": grow(14, 0.5, 18, 2.5) },
+    }),
+    base("paths", "line", "transportation", {
+      filter: ["any", kind("track"), ["all", kind("path"), TRAIL]],
+      layout: { "line-cap": "round" }, paint: { "line-color": path, "line-width": grow(12, 0.8, 15, 2.2, 18, 4), "line-opacity": faded ? 0.75 : 1 },
+    }),
+    base("water-names", "symbol", "water_name", { minzoom: 10, ...text(11, ink.waterName, { "text-letter-spacing": 0.06 }) }),
+    base("river-names", "symbol", "waterway", { minzoom: 12, ...text(11, ink.waterName, { "symbol-placement": "line", "text-letter-spacing": 0.1 }) }),
+    base("park-names", "symbol", "park", { minzoom: 12.5, filter: ["has", "name"], ...text(11, ink.faint) }),
+    base("path-names", "symbol", "transportation_name", { minzoom: 13.5, filter: ["any", kind("track"), ["all", kind("path"), TRAIL]], ...text(11, faded ? ink.faint : ink.pathName, { "symbol-placement": "line" }) }),
+    base("road-names", "symbol", "transportation_name", { minzoom: 14.5, filter: kind("minor", "tertiary", "secondary", "primary", "trunk"), ...text(10.5, ink.faint, { "symbol-placement": "line" }) }),
+    base("neighborhoods", "symbol", "place", { minzoom: 11.5, filter: kind("suburb", "neighbourhood", "quarter", "village"), ...text(grow(11.5, 11, 15, 14), ink.faint, { "text-padding": 6 }) }),
+    base("towns", "symbol", "place", { minzoom: 8, maxzoom: 14.5, filter: kind("city", "town"), ...text(grow(9, 11, 13, 16), ink.place) }),
+  ];
 }
 
-const empty = { type: "FeatureCollection", features: [] };
+// The runs, drawn under the labels.
+function runLayers(ink, faded) {
+  const hover = ["boolean", ["feature-state", "hover"], false], one = ["get", "one"];
+  const color = ["match", ["get", "ground"], "trail", ink.trail, "street", ink.street, ink.ends];
+  const wide = (from, to) => grow(10, ["case", one, from, hover, from, from * 0.65], 15, ["case", one, to, hover, to, to * 0.65]);
+  return [
+    { id: "trails", type: "line", source: "trails", maxzoom: 13, layout: ROUND, paint: { "line-color": faded ? ink.palePath : ink.path, "line-width": grow(9, 0.8, 13, 1.7), "line-opacity": faded ? 0.6 : 0.9 } },
+    { id: "area", type: "fill", source: "area", paint: { "fill-color": ink.area, "fill-opacity": 0.06 } },
+    { id: "area-edge", type: "line", source: "area", paint: { "line-color": ink.area, "line-width": 1.2, "line-opacity": 0.45, "line-dasharray": [3, 3] } },
+    { id: "runs-edge", type: "line", source: "parts", layout: ROUND, paint: { "line-color": ink.casing, "line-width": wide(6, 11) } },
+    { id: "runs-line", type: "line", source: "parts", layout: ROUND, paint: { "line-color": color, "line-width": wide(3.4, 6.5) } },
+    { id: "draft-line", type: "line", source: "draft", filter: ["!=", ["get", "ground"], "rough"], layout: ROUND, paint: { "line-color": color, "line-width": 5 } },
+    { id: "draft-rough", type: "line", source: "draft", filter: ["==", ["get", "ground"], "rough"], layout: ROUND, paint: { "line-color": ink.ends, "line-width": 3.5, "line-dasharray": [0.6, 1.8] } },
+  ];
+}
+
+const topLayers = (ink) => [
+  { id: "arrows", type: "symbol", source: "route", layout: { "symbol-placement": "line", "symbol-spacing": 130, "icon-image": "arrow", "icon-size": grow(10, 0.7, 15, 1.1), "icon-allow-overlap": true, "icon-ignore-placement": true } },
+  { id: "runs-touch", type: "line", source: "touch", paint: { "line-width": 14, "line-opacity": 0 } },
+  { id: "draft-touch", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0 } },
+  { id: "ends-dot", type: "circle", source: "ends", paint: { "circle-radius": 6, "circle-color": ["match", ["get", "end"], "finish", ink.ends, ink.casing], "circle-stroke-width": 3, "circle-stroke-color": ["match", ["get", "end"], "finish", ink.casing, ink.ends] } },
+  { id: "ends-name", type: "symbol", source: "ends", layout: { "text-field": ["get", "name"], "text-font": ["Overpass"], "text-size": 13, "text-anchor": "bottom", "text-offset": [0, -0.9], "text-allow-overlap": true }, paint: { "text-color": ink.ends, "text-halo-color": ink.halo, "text-halo-width": 2 } },
+];
+
+// The small arrowhead that shows which way a run goes.
+function arrow({ ends: color, casing: edge }) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 32, height: 32 }), pen = canvas.getContext("2d");
+  const shape = new Path2D("M11 7l9 9-9 9");
+  Object.assign(pen, { lineCap: "round", lineJoin: "round", strokeStyle: edge, lineWidth: 10 });
+  pen.stroke(shape);
+  Object.assign(pen, { strokeStyle: color, lineWidth: 5 });
+  pen.stroke(shape);
+  return pen.getImageData(0, 0, 32, 32);
+}
+
+const collection = (features = []) => ({ type: "FeatureCollection", features });
 const flip = (line) => line.map((p) => [p[1], p[0]]);
 const feature = (geometry, properties, id) => ({ type: "Feature", id, geometry, properties });
+const line = (path, properties, id) => feature({ type: "LineString", coordinates: flip(path) }, properties, id);
+
+// A path cut wherever it moves between trail and street.
+function byGround(path, kinds, properties, id) {
+  if (!kinds?.length) return [line(path, { ...properties, ground: "rough" }, id)];
+  const parts = [], trail = (i) => kinds[i] >= 2;
+  for (let i = 0, j; i < kinds.length; i = j) {
+    for (j = i; j < kinds.length && trail(j) === trail(i);) j++;
+    parts.push(line(path.slice(i, j + 1), { ...properties, ground: trail(i) ? "trail" : "street" }, id));
+  }
+  return parts;
+}
+
+function circle([lat, lon], radius) {
+  const ring = Array.from({ length: 65 }, (_, i) => [lon + (radius / 111320 / Math.cos((lat * Math.PI) / 180)) * Math.cos((i * Math.PI) / 32), lat + (radius / 110574) * Math.sin((i * Math.PI) / 32)]);
+  return feature({ type: "Polygon", coordinates: [ring] }, {});
+}
 
 export class RunMap {
-  constructor(container, { onPick, onHover, onStuck }) {
+  constructor(container, theme, handlers) {
+    this.theme = theme;
+    this.faded = false;
+    this.handlers = handlers;
+    this.picking = null;
     this.map = new maplibre.Map({
-      container, style: baseStyle(), center: [-71.09, 42.365], zoom: 10.6, minZoom: 8, maxZoom: 18,
+      container, center: [-71.09, 42.365], zoom: 10.6, minZoom: 8, maxZoom: 18,
+      style: {
+        version: 8,
+        sources: {
+          base: {
+            type: "vector", url: CONFIG.tiles,
+            attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          },
+        },
+        layers: baseLayers(INK[theme], false),
+      },
       maxBounds: [[-72.2, 41.8], [-70.2, 43]], attributionControl: false, dragRotate: false, pitchWithRotate: false,
     });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
     this.map.addControl(new maplibre.NavigationControl({ showCompass: false }), "bottom-right");
-    this.map.on("error", (event) => { if (!this.warned && /Failed to fetch|AJAXError|NetworkError/i.test(event.error?.message || "")) { this.warned = true; onStuck(); } });
-    this.handlers = { onPick, onHover };
-    this.picking = null;
+    this.map.on("error", (event) => { if (!this.warned && /Failed to fetch|AJAXError|NetworkError/i.test(event.error?.message || "")) { this.warned = true; handlers.onStuck(); } });
     this.ready = new Promise((resolve) => {
       let began = false;
       const begin = () => { if (!began && this.map.style?._loaded) { began = true; this.addRuns(); resolve(); } };
@@ -106,75 +166,78 @@ export class RunMap {
   }
 
   addRuns() {
-    const map = this.map, chosen = ["boolean", ["feature-state", "chosen"], false], hover = ["boolean", ["feature-state", "hover"], false], quiet = ["boolean", ["feature-state", "quiet"], false];
-    for (const id of ["runs", "parts", "ends", "draft", "draft-points"]) map.addSource(id, { type: "geojson", data: empty });
-    const round = { "line-cap": "round", "line-join": "round" };
-    map.addLayer({ id: "runs-glow", type: "line", source: "runs", layout: round, paint: { "line-color": ["get", "color"], "line-width": grow(10, 7, 15, 18), "line-blur": grow(10, 6, 15, 14), "line-opacity": ["case", quiet, 0, hover, 0.45, 0.2] } }, "water-names");
-    map.addLayer({ id: "runs-line", type: "line", source: "runs", filter: ["!", ["get", "rough"]], layout: round, paint: { "line-color": ["get", "color"], "line-width": grow(10, 2, 15, 5), "line-opacity": ["case", chosen, 0, quiet, 0.16, 1] } }, "water-names");
-    map.addLayer({ id: "runs-rough", type: "line", source: "runs", filter: ["get", "rough"], layout: round, paint: { "line-color": ["get", "color"], "line-width": grow(10, 2, 15, 4), "line-dasharray": [0.6, 1.8], "line-opacity": ["case", chosen, 0, quiet, 0.16, 1] } }, "water-names");
-    map.addLayer({ id: "chosen-edge", type: "line", source: "parts", layout: round, paint: { "line-color": "#f4fff9", "line-width": grow(10, 5.5, 15, 11) } }, "water-names");
-    map.addLayer({ id: "chosen-line", type: "line", source: "parts", layout: round, paint: { "line-color": ["get", "color"], "line-width": grow(10, 3, 15, 6.5) } }, "water-names");
-    map.addLayer({ id: "runs-touch", type: "line", source: "runs", paint: { "line-width": 18, "line-opacity": 0 } });
-    map.addLayer({ id: "ends-dot", type: "circle", source: "ends", paint: { "circle-radius": 6, "circle-color": ["get", "color"], "circle-stroke-width": 2.5, "circle-stroke-color": "#f4fff9" } });
-    map.addLayer({ id: "ends-name", type: "symbol", source: "ends", layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-anchor": "bottom", "text-offset": [0, -0.9] }, paint: { "text-color": "#f4fff9", "text-halo-color": INK.halo, "text-halo-width": 1.6 } });
-    map.addLayer({ id: "draft-line", type: "line", source: "draft", layout: round, paint: { "line-color": ["get", "color"], "line-width": 4, "line-dasharray": ["case", ["get", "rough"], ["literal", [0.6, 1.8]], ["literal", [1, 0]]] } });
+    const map = this.map, ink = INK[this.theme];
+    for (const id of ["trails", "area", "parts", "touch", "route", "ends", "draft"]) map.addSource(id, { type: "geojson", data: collection() });
+    map.addImage("arrow", arrow(ink), { pixelRatio: 2 });
+    for (const layer of runLayers(ink, false)) map.addLayer(layer, "water-names");
+    for (const layer of topLayers(ink)) map.addLayer(layer);
 
     let over = null;
     map.on("mousemove", (event) => {
-      if (this.picking) return;
-      const hit = map.queryRenderedFeatures(event.point, { layers: ["runs-touch"] })[0], slug = hit?.properties.slug ?? null;
-      map.getCanvas().style.cursor = slug ? "pointer" : "";
-      if (slug !== over) { over = slug; this.handlers.onHover(slug, event.point); } else if (slug) this.handlers.onHover(slug, event.point);
+      if (this.picking || this.dragging) return;
+      const place = this.placeAt(event.point), hit = place ? null : map.queryRenderedFeatures(event.point, { layers: ["runs-touch"] })[0], slug = hit?.properties.slug ?? null;
+      map.getCanvas().style.cursor = slug || place ? "pointer" : "";
+      if (slug || slug !== over) { over = slug; this.handlers.onHover(slug, event.point); }
     });
     map.on("mouseout", () => { over = null; this.handlers.onHover(null); });
     map.on("click", (event) => {
-      const place = [event.lngLat.lat, event.lngLat.lng];
-      if (this.picking) return this.picking(place);
+      const at = [event.lngLat.lat, event.lngLat.lng];
+      if (this.picking) return this.picking(at);
+      const place = this.placeAt(event.point);
+      if (place) return this.handlers.onPlace(place);
       const box = [[event.point.x - 6, event.point.y - 6], [event.point.x + 6, event.point.y + 6]];
-      const slugs = [...new Set(map.queryRenderedFeatures(box, { layers: ["runs-touch"] }).map((f) => f.properties.slug))];
-      this.handlers.onPick(slugs);
+      this.handlers.onPick([...new Set(map.queryRenderedFeatures(box, { layers: ["runs-touch"] }).map((f) => f.properties.slug))]);
     });
+  }
+
+  // The neighborhood or town whose name is under a point on the screen.
+  placeAt(point) {
+    const found = this.map.queryRenderedFeatures(point, { layers: PLACES })[0];
+    return found && { name: found.properties["name:en"] || found.properties.name, kind: found.properties.class, lat: found.geometry.coordinates[1], lon: found.geometry.coordinates[0] };
+  }
+
+  setTheme(theme) {
+    this.theme = theme;
+    if (this.map.hasImage("arrow")) this.map.updateImage("arrow", arrow(INK[theme]));
+    this.paint();
+  }
+
+  paint() {
+    const ink = INK[this.theme];
+    for (const layer of [...baseLayers(ink, this.faded), ...runLayers(ink, this.faded), ...topLayers(ink)]) {
+      if (this.map.getLayer(layer.id)) for (const [name, value] of Object.entries(layer.paint || {})) this.map.setPaintProperty(layer.id, name, value);
+    }
   }
 
   // The background map leaves paths out below zoom 13, so longer trails come
   // from data/trails.json until then.
-  addTrails(lines) {
-    this.map.addSource("trails", { type: "geojson", data: feature({ type: "MultiLineString", coordinates: lines.map(flip) }, {}) });
-    this.map.addLayer({ id: "trails", type: "line", source: "trails", maxzoom: 13, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": INK.path, "line-width": grow(9, 0.7, 13, 1.5), "line-opacity": 0.6 } }, "runs-glow");
-  }
+  addTrails(lines) { this.map.getSource("trails").setData(feature({ type: "MultiLineString", coordinates: lines.map(flip) }, {})); }
 
+  // Routes stay hidden, but clicking a trail finds the runs that use it.
   setRuns(runs) {
-    this.slugs = runs.map((r) => r.slug);
-    this.map.getSource("runs").setData({
-      type: "FeatureCollection",
-      features: runs.map((r, i) => feature({ type: "LineString", coordinates: flip(r.path) }, { slug: r.slug, color: natureColor(r.natureness), rough: r.rough }, i)),
-    });
+    this.runs = runs;
+    this.map.getSource("touch").setData(collection(runs.flatMap((r) => byGround(r.path, r.kindList, { slug: r.slug }).filter((f) => f.properties.ground !== "street"))));
   }
 
-  // Which runs to dim, light up and pick out.
-  mark({ chosen, hover, shown }) {
-    if (!this.slugs) return;
-    this.slugs.forEach((slug, i) => this.map.setFeatureState({ source: "runs", id: i }, {
-      chosen: slug === chosen?.slug, hover: slug === hover, quiet: chosen ? slug !== chosen.slug : shown ? !shown.has(slug) : false,
-    }));
-    const parts = [], ends = [];
-    if (chosen?.path) {
-      const kinds = chosen.kindList;
-      if (kinds.length) {
-        for (let i = 0, j; i < kinds.length; i = j) {
-          j = i;
-          while (j < kinds.length && kinds[j] === kinds[i]) j++;
-          parts.push(feature({ type: "LineString", coordinates: flip(chosen.path.slice(i, j + 1)) }, { color: natureColor([0, 45, 72, 100][kinds[i]]) }));
-        }
-      } else parts.push(feature({ type: "LineString", coordinates: flip(chosen.path) }, { color: natureColor(chosen.natureness) }));
-      const point = (p, name, color) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, color });
-      const first = chosen.path[0], last = chosen.path[chosen.path.length - 1];
-      if (chosen.loop) ends.push(point(first, "Start and finish", "#0b1312"));
-      else ends.push(point(first, "Start", "#3fe0a0"), point(last, "Finish", "#ff6b57"));
+  // Draws the chosen run, or otherwise the `lit` ones.
+  mark({ chosen, lit = [], hover, faded = !!chosen }) {
+    if (!this.runs) return;
+    const shown = chosen ? [chosen] : lit, key = shown.map((r) => r.slug + (r.flipped ? "<" : "") + r.path.length).join() + !!chosen;
+    if (key !== this.shown) {
+      this.shown = key;
+      this.map.removeFeatureState({ source: "parts" });
+      this.map.getSource("parts").setData(collection(shown.flatMap((r, i) => byGround(r.path, r.kindList, { slug: r.slug, one: !!chosen }, i))));
+      this.map.getSource("route").setData(collection(chosen ? [line(chosen.path, {})] : []));
+      const point = (p, name, end) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, end });
+      this.map.getSource("ends").setData(collection(!chosen ? [] : chosen.loop ? [point(chosen.path[0], "Start and finish", "start")]
+        : [point(chosen.path[0], "Start", "start"), point(chosen.path[chosen.path.length - 1], "Finish", "finish")]));
     }
-    this.map.getSource("parts").setData({ type: "FeatureCollection", features: parts });
-    this.map.getSource("ends").setData({ type: "FeatureCollection", features: ends });
+    shown.forEach((r, i) => this.map.setFeatureState({ source: "parts", id: i }, { hover: r.slug === hover }));
+    if (faded !== this.faded) { this.faded = faded; this.paint(); }
   }
+
+  // The part of the map a picked neighborhood covers.
+  setArea(place) { this.map.getSource("area").setData(collection(place ? [circle([place.lat, place.lon], place.radius)] : [])); }
 
   fit(path, padding) {
     const box = new maplibre.LngLatBounds();
@@ -189,12 +252,53 @@ export class RunMap {
   }
 
   // While `handler` is set, clicks go to it instead of choosing runs.
-  pick(handler) {
+  pick(handler, cursor = "crosshair") {
     this.picking = handler;
-    this.map.getCanvas().style.cursor = handler ? "crosshair" : "";
+    this.map.getCanvas().style.cursor = handler ? cursor : "";
   }
 
-  draft(path, rough = true, color = "#f4fff9") {
-    this.map.getSource("draft").setData(path && path.length > 1 ? { type: "FeatureCollection", features: [feature({ type: "LineString", coordinates: flip(path) }, { rough, color })] } : empty);
+  // The line being edited. `parts` is [{ path, kinds }], without kinds for
+  // stretches that aren't matched to trails yet.
+  draft(parts) { this.map.getSource("draft").setData(collection((parts || []).filter((p) => p.path.length > 1).flatMap((p) => byGround(p.path, p.kinds, {})))); }
+
+  // Lets people pull the line being edited out of shape, with a mouse or a
+  // finger. `drop` gets where they grabbed it and where they let go.
+  // Returns a function that turns it off.
+  pull({ drag, drop }) {
+    const map = this.map, canvas = map.getCanvas();
+    const at = (event) => [event.lngLat.lat, event.lngLat.lng];
+    const hit = (point, slack) => map.queryRenderedFeatures([[point.x - slack, point.y - slack], [point.x + slack, point.y + slack]], { layers: ["draft-touch"] }).length > 0;
+    let from = null, last = null, dot = null;
+    const move = (event) => {
+      if (event.points?.length > 1) return stop();
+      last = at(event);
+      dot ||= this.pin(last, Object.assign(document.createElement("div"), { className: "dot new" }));
+      dot.setLngLat([last[1], last[0]]);
+      drag(from, last);
+    };
+    const stop = () => {
+      map.off("mousemove", move); map.off("touchmove", move);
+      dot?.remove();
+      if (from && last) { this.justDropped = Date.now(); drop(from, last); }
+      from = last = dot = null;
+      this.dragging = false;
+      canvas.style.cursor = this.picking ? "crosshair" : "";
+    };
+    const begin = (event) => {
+      if (from || event.points?.length > 1 || event.originalEvent.button > 0 || !hit(event.point, event.points ? 10 : 0)) return;
+      event.preventDefault(); // keeps the map still
+      from = at(event);
+      this.dragging = true;
+      canvas.style.cursor = "grabbing";
+      map.on("mousemove", move); map.on("touchmove", move);
+    };
+    const hint = (event) => { if (!this.dragging) canvas.style.cursor = hit(event.point, 0) ? "grab" : this.picking ? "crosshair" : ""; };
+    map.on("mousedown", begin); map.on("touchstart", begin); map.on("mousemove", hint);
+    addEventListener("mouseup", stop); addEventListener("touchend", stop); addEventListener("touchcancel", stop);
+    return () => {
+      map.off("mousedown", begin); map.off("touchstart", begin); map.off("mousemove", hint);
+      removeEventListener("mouseup", stop); removeEventListener("touchend", stop); removeEventListener("touchcancel", stop);
+      from = null; stop();
+    };
   }
 }

@@ -5,21 +5,25 @@
   "finish": "Alewife station",
   "done": false,
   "status": "check",
-  "check": "It was traced from a map screenshot. Check the corner by Concord Avenue, where it cuts through the golf course parking lot and the map has a gap.",
+  "check": "Look at the corner by Concord Avenue, where it cuts through the golf course parking lot.",
   "miles": 4.11,
-  "natureness": 83,
-  "onTrail": 86,
+  "natureness": 69,
+  "onTrail": 84,
   "inGreen": 80,
+  "trees": 48,
+  "highway": 25,
+  "paved": 31,
+  "lights": 4,
   "pros": [
-    "Mostly in nature",
-    "Public transit access"
+    "In nature",
+    "Near transit"
   ],
   "cons": [
-    "Must go on main roads",
-    "No destination",
-    "No midpoint"
+    "Main roads",
+    "No midpoints",
+    "No destination"
   ],
-  "first": {"miles":4.5,"travel":60},
-  "line": "}nwaGlueqLAPgBn@g@d@x@pGNfEp@bAt@rMF`POjn@FpKz]qHFw@ZDJUr@ZtAErAPpF_Fv@NfB|@rClCfC^|DVjBGjEwBp@mBrAuAlAmBnCiAd@gAz@o@t@\\Vy@GmA_@UgATT{@IyDJ_B|@{D~@oBnCYr@c@Zg@P}@@aHJuACy@kAaCwFcIwBRc@~AP`Ck@hAy@V}@r@_Ak@KsATqBf@_Bd@a@gA}AaAqB}AiBGgCUw@gFcEcB_@wDNq@\\s@jAQSMTo@q@kB~Cu@^sAAu@UcG}EaD}AuCq@oLeCk@JgJB",
-  "kinds": "3*9,2,0*7,1,3*58,2*5,3*3"
+  "notes": "A lap of Fresh Pond from Alewife. Mostly green, with some main roads on the way there and back.",
+  "line": "qowaGfveqLuAf@a@b@hAhIMHFfCl@p@RnBh@lMKt|@H|KzK_Ct@]zA[BNhMsCLEFcAj@\\p@G~ALhGyEv@NfB|@rClCfC^|DVjBGjEwBp@mBrAuAlAmBnCiAd@gAz@o@t@\\Vy@GmA_@UgATT{@IyDJ_B|@{D~@oBnCYr@c@Zg@P}@@aHJuACy@kAaCwFcIwBRc@~AP`Ck@hAy@V}@r@_Ak@KsATqBf@_Bd@a@gA}AaAqB}AiBGgCUw@gFcEcB_@wDNq@\\s@jAQSMTo@q@kB~Cu@^sAAu@UcG}EaD}AuCq@oLeCk@JgJB",
+  "kinds": "3*2,1*2,3*5,2,0*10,1,3*58,2*5,3*3"
 }

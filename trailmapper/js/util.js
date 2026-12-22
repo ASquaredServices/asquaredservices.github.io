@@ -58,6 +58,16 @@ export function clock(minutes) {
 
 // Races get slower with distance at a well-known rate (Riegel's formula), and
 // easy runs do too: a 9:30 mile over 3 miles is about 10:25 over 13.
-export const runMinutes = (miles, pace) => miles * pace * Math.max(1, miles / 3) ** 0.06;
+export const paceFor = (miles, pace) => pace * Math.max(1, miles / 3) ** 0.06;
+
+// Minutes lost to traffic lights, to sidewalks and crossings, and to crowds.
+const LIGHT = 0.4, STREET_MILE = 0.4, CROWDED_MILE = 0.3;
+
+export function runTime(run, pace) {
+  const street = run.miles * (1 - (run.onTrail ?? 50) / 100), lights = run.lights ?? Math.round(street * 4);
+  const crowded = (run.cons || []).includes("Crowded");
+  const delay = lights * LIGHT + street * STREET_MILE + (crowded ? run.miles * CROWDED_MILE : 0);
+  return { minutes: run.miles * paceFor(run.miles, pace) + delay, delay };
+}
 
 export const paceText = (p) => Math.floor(p + 1e-6) + ":" + String(Math.round((p % 1) * 60) % 60).padStart(2, "0");

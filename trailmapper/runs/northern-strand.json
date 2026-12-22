@@ -5,20 +5,23 @@
   "finish": "Malden Center station",
   "done": false,
   "status": "check",
-  "miles": 3.88,
-  "natureness": 57,
-  "onTrail": 62,
+  "miles": 3.86,
+  "natureness": 48,
+  "onTrail": 65,
   "inGreen": 52,
+  "trees": 16,
+  "highway": 4,
+  "paved": 51,
+  "lights": 5,
   "pros": [
-    "Public transit",
-    "Fully separated"
+    "Mostly trail",
+    "Near transit"
   ],
   "cons": [
     "No midpoints",
     "No destination"
   ],
-  "notes": "This is a fully road-separated trail.",
-  "first": {"miles":3.5,"travel":80},
-  "line": "kauaGx{xpLg@oCk@g@?YgAg@k@@Y]yNkGaEwB}BkAiFuCmM_JgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzA{NxLi@t@qC`CGQqUbRwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDWbCDJ",
-  "kinds": "0*7,1,0,1,0*3,2*4,3*13,2*8,3*9,2*2,3*8,2,3,0*3,1,0*5"
+  "notes": "Through Everett to Malden on a trail that's fully separate from the road.",
+  "line": "{auaGb{xpLJSc@eBk@g@BUkAk@k@@?KgHeDkFwBaEwB}BkAiFuCmM_JgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzAqOtMc@LcSpPwElDwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDUpB",
+  "kinds": "0*7,2,0,1,0,1,0*3,2*4,3*13,2*8,3*9,2*2,3*7,2,3,0*3,1,0*4"
 }

@@ -5,21 +5,23 @@
   "finish": "Forest Hills station",
   "done": true,
   "status": "check",
-  "miles": 4.05,
-  "natureness": 86,
+  "miles": 4.03,
+  "natureness": 69,
   "onTrail": 88,
   "inGreen": 85,
+  "trees": 26,
+  "highway": 3,
+  "paved": 30,
+  "lights": 7,
   "pros": [
-    "Public transit",
     "Midpoints",
-    "Destinations"
+    "Destination",
+    "Near transit"
   ],
   "cons": [
-    "Mostly on road",
-    "Next to tunnel"
+    "Main roads"
   ],
-  "notes": "Path is effectively a wide sidewalk (still nice).",
-  "first": {"miles":4,"travel":80},
-  "line": "q|maGnbypLn@z@N?tAlCvAjB`A~@XB`BrBB`@rAhAJb@|@pA|ArA~B~D`BnBrA~BjAnABXtCxDpBlCDLMTHHL?`@v@fM~On@nBhAnBRfA\\M~DtEJJz@n@pA}AVX`AXn@t@rHvMbAt@bCbD|BxAzElFpEzC|KvE~OvDx@t@|AhCnDpBAf@lALdAj@lO|LLVlN~IrAHxFfB`Ed@p@h@fFvAfFxBjCxAv@v@VJj@yA~QrK`@h@^~Bv@v@xBjAfCn@bQpKlArAXx@L@L|ATPlAD|DX`@I^X\\_AhAr@",
+  "notes": "More of a wide sidewalk than a trail, but still nice. It follows the Orange Line, so you can stop at any station.",
+  "line": "q|maGnbypLn@z@N?tAlCvAjB`A~@XB`BrBB`@rAhAJb@|@pA|ArA~B~D`BnBrA~BjAnABXtCxDpBlCDLMTHHL?`@v@fM~On@nBhAnBRfA\\M~DtEJJz@n@pA}AVX`AXn@t@rHvMbAt@bCbD|BxAzElFpEzC|KvE~OvDx@t@|AhCnDpBAf@lALdAj@lO|LLVlN~IrAHxFfB`Ed@p@h@fFvAfFxBjCxAv@v@VJj@yA~QrK`@h@^~Bv@v@xBjAfCn@bQpKlArAXx@L@L|ATPlAD|DX`@I^X\\_A\\T",
   "kinds": "3*18,2*4,0*7,3,2,0*2,3*28,1*2,3*13,2*3,0*2"
 }

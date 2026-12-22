@@ -4,6 +4,8 @@
 // Used by the "Add a run" and "Fix the route" tools. Data comes from the
 // public Overpass API, so it only runs when someone asks for it.
 
+import { measure, streetSize, surroundings, surroundingsQuery } from "./nature.js";
+
 const ENDPOINT = "https://overpass-api.de/api/interpreter";
 
 const RAD = Math.PI / 180;
@@ -43,19 +45,12 @@ export async function overpass(query, onWait = () => {}) {
 
 const around = (line, radius) => `(around:${radius},${line.map((p) => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(",")})`;
 
-// The service is much quicker with a simple line and a wider search.
-export const waysQuery = (line, radius = 200) =>
-  `way["highway"]${around(simplify(line, 60), radius)};out geom qt;`;
-
-export function greenQuery(line, pad = 0.006) {
+// Everything needed to match and measure a line, in one request. The service
+// is much quicker with a simple line and a wider search.
+export function routeQuery(line, radius = 200, pad = 0.006) {
   const lats = line.map((p) => p[0]), lons = line.map((p) => p[1]);
-  const box = `(${Math.min(...lats) - pad},${Math.min(...lons) - pad},${Math.max(...lats) + pad},${Math.max(...lons) + pad})`;
-  return `(` +
-    `wr["leisure"~"^(park|nature_reserve|garden|golf_course|common)$"]${box};` +
-    `wr["landuse"~"^(forest|meadow|cemetery|recreation_ground|village_green)$"]${box};` +
-    `wr["natural"~"^(wood|wetland|beach|scrub|heath|grassland|sand|water)$"]${box};` +
-    `way["natural"="coastline"]${box};way["waterway"~"^(river|canal)$"]${box};` +
-    `);out geom qt;`;
+  const box = `(${[Math.min(...lats) - pad, Math.min(...lons) - pad, Math.max(...lats) + pad, Math.max(...lons) + pad].map((v) => v.toFixed(5))})`;
+  return `[out:json][timeout:90];way["highway"]${around(simplify(line, 60), radius)};out geom qt;` + surroundingsQuery(simplify(line, 60), box);
 }
 
 // ------------------------------------------------------------ The graph
@@ -68,6 +63,11 @@ const CLOSED = new Set(["motorway", "motorway_link", "trunk_link", "construction
 // null: can't run here. Otherwise whether it counts as trail, and how much
 // longer it should feel to the route finder than a trail does.
 export function wayKind(tags) {
+  const kind = runnable(tags);
+  return kind && { ...kind, street: kind.trail ? null : streetSize(tags) };
+}
+
+function runnable(tags) {
   const type = tags.highway;
   const invited = tags.foot === "yes" || tags.foot === "designated" || tags.foot === "permissive";
   if (CLOSED.has(type) || tags.foot === "no" || tags.foot === "private" || tags.indoor === "yes") return null;
@@ -241,12 +241,15 @@ function turnsBack(a, b, c) {
   return dot < -0.8 * Math.sqrt(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 * k) * ((c[0] - b[0]) ** 2 + (c[1] - b[1]) ** 2 * k));
 }
 
+const GAP = { trail: false, street: "local", cost: 1 };
+
 // Finds the most likely real route along `line`. `gap` is how often the route
 // has to come back to the line, `reach` is how far off the line may be, and a
 // smaller `pull` keeps it closer. `fussy` is how much it prefers trails. With
 // `loose`, the line is just a few points to visit and the best paths between
-// them win.
-export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull = 5, loose = false, fussy = loose ? 1 : 0.5 } = {}) {
+// them win. `from` and `to` fix the first and last node, so that a piece joins
+// up with its neighbors. Each step ends with the number of the leg it's on.
+export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull = 5, loose = false, fussy = loose ? 2 : 0.5, from: first = null, to: final = null } = {}) {
   const stops = loose ? line : spaced(line, gap), off = lineIndex([line]);
   const furthest = loose ? 5 * Math.max(300, ...line.slice(1).map((p, i) => meters(line[i], p))) : gap * 14;
   const memo = new Map();
@@ -255,7 +258,9 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
     return memo.get(v);
   };
   let stages = stops.map((p) => nearest(graph, p, reach, choices));
-  const skipped = stages.filter((s) => !s.length).length;
+  if (first !== null) stages[0] = [[first, 0]];
+  if (final !== null) stages[stages.length - 1] = [[final, 0]];
+  const skipped = stages.filter((s) => !s.length).length, legs = stages.flatMap((s, i) => (s.length ? [i - 1] : []));
   stages = stages.filter((s) => s.length);
   if (stages.length < 2) throw new Error("No paths found near this line");
   let score = stages[0].map((c) => (c[1] / pull) ** 2);
@@ -270,7 +275,14 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
         if (total < next[b][0]) next[b] = [total, a, run.back];
       });
     });
-    if (!next.some((n) => isFinite(n[0]))) throw new Error("The paths don't connect near point " + (i + 1));
+    if (!next.some((n) => isFinite(n[0]))) {
+      // Some real paths are missing from the map, so cross a short gap directly.
+      stages[i - 1].forEach((from, a) => stages[i].forEach((to, b) => {
+        const wide = meters(graph.nodes[from[0]], graph.nodes[to[0]]), total = score[a] + 3 * wide + (to[1] / pull) ** 2;
+        if (wide < 400 && total < next[b][0]) next[b] = [total, a, null];
+      }));
+      if (!next.some((n) => isFinite(n[0]))) throw new Error("Two of the points aren't connected by paths");
+    }
     trail.push(next);
     score = next.map((n) => n[0]);
   }
@@ -280,7 +292,8 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
     const [, from, back] = trail[i][at];
     let v = stages[i + 1][at][0];
     const start = stages[i][from][0];
-    while (v !== start) { const [u, length, kind] = back.get(v); steps.push([u, v, length, kind]); v = u; }
+    if (!back && v !== start) { steps.push([start, v, meters(graph.nodes[start], graph.nodes[v]), GAP, legs[i + 1]]); v = start; }
+    while (v !== start) { const [u, length, kind] = back.get(v); steps.push([u, v, length, kind, legs[i + 1]]); v = u; }
     at = from;
   }
   steps.reverse();
@@ -293,81 +306,10 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
   return { steps, skipped };
 }
 
-// ---------------------------------------------------------- Green space
-
-// Says whether a point is in a park, woods or similar, or within 45 m of
-// water. A trail also counts when it runs along the edge of one, since old
-// rail lines are often mapped as a gap between two pieces of woods or marsh.
-export function greenTest(elements) {
-  const shapes = [], water = [];
-  for (const e of elements) {
-    const tags = e.tags || {}, lines = [];
-    if (e.type === "way" && e.geometry) lines.push(e.geometry);
-    for (const m of e.members || []) if (m.type === "way" && m.geometry) lines.push(m.geometry);
-    const rings = lines.map((l) => l.filter(Boolean).map((g) => [g.lat, g.lon]));
-    if (tags.natural === "water" || tags.natural === "coastline" || tags.waterway) water.push(...rings);
-    if (tags.natural === "coastline" || tags.waterway || tags.natural === "water") continue;
-    let s = 90, n = -90, w = 180, x = -180;
-    for (const r of rings) for (const p of r) { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); x = Math.max(x, p[1]); }
-    shapes.push({ rings, s, n, w, e: x });
-  }
-  const toWater = lineIndex(water), toEdge = lineIndex(shapes.flatMap((shape) => shape.rings));
-  return (p, trail = false) => {
-    if (trail && toEdge(p) < 40) return true;
-    for (const shape of shapes) {
-      if (p[0] < shape.s || p[0] > shape.n || p[1] < shape.w || p[1] > shape.e) continue;
-      let inside = false;
-      for (const r of shape.rings) {
-        for (let i = 1; i < r.length; i++) {
-          const a = r[i - 1], b = r[i];
-          if ((a[0] > p[0]) !== (b[0] > p[0]) && p[1] < ((b[1] - a[1]) * (p[0] - a[0])) / (b[0] - a[0]) + a[1]) inside = !inside;
-        }
-      }
-      if (inside) return true;
-    }
-    return toWater(p) < 45;
-  };
-}
-
-// ------------------------------------------------------------ Measuring
-
-export const natureness = (trail, green) => Math.round(50 * trail + 50 * green);
-
-// Stretches shorter than `shortest` take on what came before them, so crossing
-// a street doesn't count as leaving the trail.
-function steady(values, lengths, shortest) {
-  const out = values.slice();
-  for (let i = 0, j; i < out.length; i = j) {
-    let length = 0;
-    for (j = i; j < out.length && out[j] === out[i]; j++) length += lengths[j];
-    if (length < shortest && (i > 0 || j < out.length)) out.fill(i > 0 ? out[i - 1] : out[j], i, j);
-  }
-  return out;
-}
-
-// kinds: one digit per stretch of the line. 0 street, 1 street in green space,
-// 2 trail, 3 trail in green space.
-export function measure(graph, steps, isGreen) {
-  const lengths = steps.map((s) => s[2]), points = [graph.nodes[steps[0][0]], ...steps.map((s) => graph.nodes[s[1]])];
-  const trails = steady(steps.map((s) => s[3].trail), lengths, 30);
-  const greens = steady(steps.map((s, i) => isGreen([(points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2], trails[i])), lengths, 40);
-  const add = (which) => lengths.reduce((sum, length, i) => sum + (which(i) ? length : 0), 0);
-  const total = add(() => true), trail = add((i) => trails[i]) / total, green = add((i) => greens[i]) / total;
-  const slim = thin(points, trails.map((t, i) => (t ? 2 : 0) + (greens[i] ? 1 : 0)), 4);
-  return {
-    miles: Math.round((total / 1609.344) * 100) / 100,
-    onTrail: Math.round(100 * trail),
-    inGreen: Math.round(100 * green),
-    natureness: natureness(trail, green),
-    line: slim.line,
-    kinds: slim.kinds,
-  };
-}
-
 export const simplify = (line, slack) => line.length < 3 ? line : thin(line, Array(line.length - 1).fill(0), slack).line;
 
 // Removes points that don't change the shape by more than `slack` meters.
-function thin(line, kinds, slack) {
+export function thin(line, kinds, slack) {
   const keep = new Uint8Array(line.length);
   keep[0] = keep[line.length - 1] = 1;
   const cuts = [0];
@@ -422,11 +364,15 @@ export const packKinds = (kinds) => {
 };
 export const unpackKinds = (text) => text ? text.split(",").flatMap((p) => { const [k, n] = p.split("*"); return Array(+(n || 1)).fill(+k); }) : [];
 
-// The whole job: a rough line in, a measured route out.
-export async function snap(line, options = {}) {
-  // One request for both the paths and the green space, so there's less to wait for.
-  const found = await overpass("[out:json][timeout:90];" + waysQuery(line, options.loose ? 350 : 200) + greenQuery(line), options.onWait);
-  const isWay = (e) => e.type === "way" && !!e.tags?.highway;
-  const graph = buildGraph(found.filter(isWay)), route = follow(graph, line, options);
-  return { ...measure(graph, route.steps, greenTest(found.filter((e) => !isWay(e)))), skipped: route.skipped };
+// The map data around a line, ready to match lines against.
+export async function load(line, radius = 200, onWait) {
+  const found = await overpass(routeQuery(line, radius), onWait);
+  const graph = buildGraph(found.filter((e) => e.type === "way" && e.tags?.highway)), around = surroundings(found), covered = lineIndex([line]);
+  return {
+    graph,
+    covers: (p) => covered(p) < radius * 0.8,
+    near: (p) => nearest(graph, p, 90, 1)[0]?.[0] ?? null,
+    follow: (target, options) => follow(graph, target, options),
+    measure: (steps) => measure(graph, steps, around),
+  };
 }

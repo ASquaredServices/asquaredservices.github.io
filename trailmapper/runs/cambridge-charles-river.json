@@ -5,23 +5,27 @@
   "finish": "Harvard station",
   "done": true,
   "status": "check",
-  "check": "It was traced from a map screenshot. It starts at Broadway and Portland Street.",
-  "miles": 3.58,
-  "natureness": 59,
-  "onTrail": 45,
+  "miles": 3.6,
+  "natureness": 44,
+  "onTrail": 54,
   "inGreen": 73,
+  "trees": 37,
+  "highway": 67,
+  "paved": 30,
+  "lights": 11,
   "pros": [
     "Waterfront",
-    "Close by, with transit",
-    "Destination (Harvard Square)",
-    "Possible loop"
+    "Close by",
+    "Near transit",
+    "Destination",
+    "Can be a loop"
   ],
   "cons": [
-    "Crowded?",
-    "Runs on busy streets",
-    "No midpoint or major shortcut"
+    "Crowded",
+    "Main roads",
+    "No midpoints"
   ],
-  "first": {"miles":3.5,"travel":20},
-  "line": "arqaG|d|pL`@FjM~FjAv@tEZt@p@xBhGTC`@|@jBkDVp@hCeEhCqBn@MRWlEgBrFtUPl@NItC~LQFpGjXr@hEN~AXzIC`J_@jEkAxExAVC|@FRiAnBu@t@J`Bh@`ADx@ZNShAcBxEwAtCi@\\q@L{AEgAN[gAc@`@o@_@eCzAaCn@gDf@oOrAyOPsIe@iCH{Bb@mGdEoBzC_AdEMjBA`I]pFc@]EDyLkJ{A}AKDuCaC",
-  "kinds": "0*12,3*2,0,1*13,3*33,1,0*4"
+  "notes": "Up the river along Memorial Drive, finishing in Harvard Square.",
+  "line": "gqqaGde|pLrM~FjAv@tEZt@p@xBhGTC`@|@jBkDVp@hCeEhCqBn@MRWlEgBxK`e@fAc@`AhIfEvQl@~Fe@@TxIErI]pDkAxExAVC|@FRiAnBu@t@J`Bh@`ADx@ZNShAcBxEwAtCi@\\q@L{AEgAN[gAc@`@o@_@eCzAaCn@gDf@oOrAyOPsIe@iCH{Bb@mGdEoBzC_AdEMjBA`I]pFc@]EDyLkJ{A}AKD_CkBOF",
+  "kinds": "0*11,3*2,0,1*2,3*3,1*6,3*33,1,0*5"
 }

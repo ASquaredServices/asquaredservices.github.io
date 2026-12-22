@@ -5,21 +5,24 @@
   "finish": "Alewife station",
   "done": false,
   "status": "check",
-  "alert": "Alewife Linear Park has been closed for rebuilding. The city says it reopens December 23, 2026, so check before you go.",
-  "miles": 10.52,
-  "natureness": 81,
-  "onTrail": 88,
-  "inGreen": 74,
+  "alert": "Alewife Linear Park has been closed for rebuilding. The city says it reopens December 23, 2026.",
+  "miles": 10.48,
+  "natureness": 64,
+  "onTrail": 89,
+  "inGreen": 76,
+  "trees": 28,
+  "highway": 24,
+  "paved": 33,
+  "lights": 19,
   "pros": [
-    "Almost all separated trail",
-    "Many midpoints",
-    "Quick and easy transit for the length"
+    "Mostly trail",
+    "Midpoints",
+    "Near transit"
   ],
   "cons": [
-    "Downtown segment a bit hard to navigate"
+    "Hard to follow"
   ],
-  "notes": "This is a combination of the Southwest Corridor trail and the Somerville Community Path.",
-  "first": {"miles":10.5,"travel":70},
-  "line": "o|daGdl`qLYdAIGEPa@?ENmAEUQM}AMAYy@mAsAcQqKgCo@_CoAq@s@_@_Ca@i@sRgLwCqA}EoCoCk@yCmAmAI{@v@yDq@mEyAkAEuNcJMWmO}LeAk@mAM@g@oDqB}AiCy@u@_PwD}KwEqE{C{EmF}ByAcCcDcAu@u@uAiByBsBmEaDmC]gB[uAAsBeAiAw@y@qAiB_NmVGLq@u@KNWSi@|@}BaD_BKs@`AeAaA[j@g@s@?SeGeI_C_E}AsA}@qAKc@sAiACa@aBsBYC}@y@{AqBuAmCO?eAwAIm@oDbBIMMFMHE`@gBn@KXa@SoEdByB`AGY]NEWwR|HOBY_B{@\\\\lBKDCS]EyEgWiAuBq@o@qEgCOk@?g@oLmD}B[wB`AwBMaA]_DeCkEiHgKeEcEyEgK|V_@]{BpFqCrGu@|AcBbDaAxA_CeBUXcEpIiBdJk@xC_AhDeDdGmZhYo@XqM|MmR~PuC|C}A|BiAlBiAnCHRo@p@yA`FmCzHIEUj@_I`U}AzF{@rB}AlCqAlAeB~BmApBi@xA}AlIsKvr@GhAmCdPOBUnAWzAkAzJSAg@bDN`@QJGtAeAhHWdLYlBQtGJrCSd@FvD]zLWnD@tGd@tGV^pBLTNLhCZrBbFHy@hDAbCc@nBAdBgBn@",
-  "kinds": "2*4,3*44,2*2,0,2,3*29,0*9,1,0*4,3*22,1*2,3,2,3,2,0*5,2*9,3*8,2,3*4,2,3*8,2,0*4,3*24"
+  "notes": "Two trails in one: the Southwest Corridor and the Somerville Community Path. Finding your way through downtown takes some care.",
+  "line": "a~daGpl`qL_@rAmAEUQM}AMAYy@mAsAcQqKgCo@_CoAq@s@_@_Ca@i@sRgLwCqA}EoCoCk@yCmAmAI{@v@yDq@mEyAkAEuNcJMWmO}LeAk@mAM@g@oDqB}AiCy@u@_PwD}KwEqE{C{EmF}ByAcCcDcAu@u@uAiByBsBmEaDmCi@gB]cBJeBeAiAw@y@qAiB_NmVGLq@u@KNWSi@|@}BaD_BKs@`AeAaA[j@g@s@?SeGeI_C_E}AsA}@qAKc@sAiACa@aBsBYCaA_AwAkBuAmCO?eAwAE]kD|AQW[PE`@gBn@KXa@SoEdByCnAKo@wR|HOBY_B{@\\\\lBKDCS]EyEgWiAuBq@o@qEgCOk@?g@oLmD}B[wB`AwBMaA]_DeCkEiHgKeEcEyEgK|V_@]{BpFqCrGu@|AcBbDaA~AaDoCo@rAmCtFIXRPmB~Jk@xC_AhDeDdGmZhYo@XqM|MmR~PuC|C}A|BiAlBiAnCHRo@p@yA`FmCzHIEUj@_I`U}AzF{@rB}AlCqAlAeB~BmApBi@xA}AlIsKvr@GhAmCdPOBUnAWzAgAfJSGk@|DN`@QJGtAeAhHWdLk@bKJrCSd@FvD]zLWnD@tGd@tGV^pBLTNLhCZrBdE|A[tAAbCc@nBAdBcAh@",
+  "kinds": "3*44,2*2,0,2,3*29,0*8,1,0*2,3*22,1*2,3,2,3,2,0,2*2,3*3,0,2*9,3*8,2,3*4,2,3*8,2,0*4,3*23"
 }

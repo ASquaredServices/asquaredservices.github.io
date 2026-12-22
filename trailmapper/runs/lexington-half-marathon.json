@@ -5,20 +5,23 @@
   "finish": "Alewife station",
   "done": false,
   "status": "check",
-  "alert": "Alewife Linear Park has been closed for rebuilding. The city says it reopens December 23, 2026, so check before you go.",
-  "miles": 13.14,
-  "natureness": 99,
-  "onTrail": 99,
-  "inGreen": 99,
+  "alert": "Alewife Linear Park has been closed for rebuilding. The city says it reopens December 23, 2026.",
+  "miles": 13.26,
+  "natureness": 78,
+  "onTrail": 93,
+  "inGreen": 93,
+  "trees": 45,
+  "highway": 8,
+  "paved": 44,
+  "lights": 5,
   "pros": [
-    "All separated trail"
+    "All trail"
   ],
   "cons": [
-    "No midpoints",
-    "Monotonous?",
-    "Out and back"
+    "Repetitive",
+    "No midpoints"
   ],
-  "first": {"miles":13,"travel":60},
-  "line": "itwaGxhbqLIAeAhHWdLYlBQtGJrCSd@FvD]zLWnD@tGd@tGV^pBLTNLhCZrBbFHy@hDAbCc@nBAdBgBn@g@d@`ApIuA?kAv@sA\\s@v@aE|AwBr@{BPyAl@Wf@w@b@yQpHsAZmAx@iJlDeDz@kGz@cCv@{C|AyAjAwErF_ChBsBdAqIfBkAsAgApDa@|@_@k@WGeC|BuA|AsAvCySds@oA|Im@tKaAtFkBlEwPtXo@`By@jDa@dEG|CpBfm@JxG_D~q@o@lGoAnGyD~M_I~ZqAjCqDfEyc@~]kSvOwDdCwM|KeF~E}AfBaEfH{CjKFjB_@Lo@zCn@{C^MGkBzCkK`EgH|AgBdF_FvM}KvDeCjSwOxc@_^pDgEpAkC~H_[xD_NnAoGn@mG~C_r@KyGqBgm@F}C`@eEx@kDn@aBvPuXjBmE`AuFl@uKnA}IxSes@rAwCtA}AdC}BVF^j@`@}@fAqDjArApIgBrBeA~BiBvEsFxAkAzC}AbCw@jG{@dD{@db@uPv@c@Vg@xAm@zBQvBs@`E}Ar@w@rA]jAw@tA?aAqIf@e@fBo@@eB",
-  "kinds": "3*48,0*2,3*72,0*2,3*24"
+  "notes": "Out to Lexington on the Minuteman and back again. It's the longest run here.",
+  "line": "itwaGxhbqLIA_AlGGzA[TGDc@YQdHYEMbCmCnFvEnFQ\\xAnBNh@_Ana@L?Bd@~IK?pJJ^y@hDAbCc@nBAdBgBn@g@d@`ApIuA?kAv@sA\\s@v@aE|AwBr@{BPyAl@Wf@w@b@eb@tPeDz@kGz@cCv@{C|AyAjAwErF_ChBsBdAqIfBkAsAgApDa@|@_@k@WGeC|BuA|AsAvCySds@oA|Im@tKaAtFkBlEwPtXo@`By@jDa@dEG|CpBfm@JxG_D~q@o@lGoAnGyD~M_I~ZqAjCqDfEyc@~]kSvOwDdCwM|KeF~E}AfBaEfH{CjKFjB_@Lo@zCn@{C^MGkBzCkK`EgH|AgBdF_FvM}KvDeCjSwOxc@_^pDgEpAkC~H_[xD_NnAoGn@mG~C_r@KyGqBgm@F}C`@eEx@kDn@aBvPuXjBmE`AuFl@uKnA}IxSes@rAwCtA}AdC}BVF^j@`@}@fAqDjArApIgBrBeA~BiBvEsFxAkAzC}AbCw@jG{@dD{@db@uPv@c@Vg@xAm@zBQvBs@`E}Ar@w@rA]jAw@tA?aAqIf@e@fBo@@eB",
+  "kinds": "3*4,0*14,3*29,0*2,3*72,0*2,3*24"
 }

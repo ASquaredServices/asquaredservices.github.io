@@ -2,13 +2,30 @@
 
 A map and catalog of runs around Boston. It is plain HTML, CSS and JavaScript with no build step, so the folder works anywhere files can be served.
 
-## Add a run on the site
+## Add or change a run on the site
 
-1. Click **Add a run**.
-2. Click points along the route, or open a GPX file (Strava, onthegomap and most watches can export one).
+1. Click **Add run**. To change a run, open it and click **Edit** or **Fix it**.
+2. Click along the route on the map, or open a GPX file (Strava, onthegomap and most watches can export one).
 3. Click **Match to trails**. This finds the real paths and works out the length and natureness.
-4. Fill in the rest and click **Save**. The run is now in your browser only.
-5. Follow the steps on screen to put it on GitHub, so that everyone sees it.
+4. To adjust the route, drag the line anywhere. Each drag adds a point, and only the part next to it changes. Double-click a point to remove it.
+5. Fill in the rest and click **Save**. The change is now in your browser only.
+6. Click **Publish** at the bottom of the list, and follow the steps there to show it to everyone.
+
+## Publish changes
+
+Everything you change on the site is published in one go, by replacing one file: `runs/index.json`.
+
+1. Click **Publish** at the bottom of the list, then **Copy**.
+2. Click **Open GitHub**, and sign in if it asks.
+3. Click in the big text box. Select everything in it (Ctrl+A, or ⌘A on a Mac), then paste (Ctrl+V or ⌘V).
+4. Click the green **Commit changes** button at the top right, then **Commit changes** again in the box that opens.
+5. Wait two minutes and reload the site.
+
+You need edit access to this repository. If GitHub offers to fork it instead, ask the owner to add you as a collaborator (Settings, then Collaborators).
+
+## Check a route
+
+Routes that nobody has checked are under **To check** in the list. Open one, compare it with what you remember, and click **Yes** or **Fix it**. Then publish.
 
 ## Add a run straight on GitHub
 
@@ -20,39 +37,57 @@ Create a file in `runs/`, such as `runs/castle-loop.json`. Only `name` and `poin
   "area": "South Boston",
   "start": "Broadway station",
   "finish": "Broadway station",
-  "pros": ["Ocean the whole way"],
-  "cons": ["Windy"],
-  "notes": "Go at sunrise.",
+  "pros": ["Waterfront"],
+  "cons": ["Crowded"],
+  "notes": "Best at sunrise.",
   "points": [[42.3426, -71.0569], [42.3380, -71.0120], [42.3426, -71.0569]]
 }
 ```
 
-The run shows up as a dotted, approximate line. To make it exact, open it on the site, click **Fix the route**, **Change the route**, then **Match to trails**.
+The run shows up as a dotted, rough line. To make it exact, open it on the site, click **Fix it**, then **Match to trails**.
 
 To remove a run, delete its file and take its name out of `runs/index.json`.
 
-## Check a route
+## Where runs are kept
 
-Routes that nobody has checked are under **To check** in the list. Open one, compare it with what you remember, and click **Looks right** or **Fix the route**. When you're done, click **Put them on the site** at the bottom of the list. All the routes marked as right go up together, in the `confirmed` list in `runs/index.json`.
-
-## What's in a run's file
+- `runs/*.json` has one file for each run.
+- `runs/index.json` has three lists. `runs` is the names of those files. `confirmed` is the routes someone has checked. `edits` is every run added or changed on the site. If a run is in `edits`, that copy is used and its own file is ignored.
 
 | Field | Meaning |
 | --- | --- |
-| `name`, `area`, `start`, `finish`, `pros`, `cons`, `notes` | Shown on the run's card |
+| `name`, `area`, `start`, `finish` | Shown on the run's card |
+| `notes` | The description |
+| `pros`, `cons` | Tags. The words to pick from, and their pictures, are in `js/tags.js`. |
 | `done` | `true` once you've run it |
 | `alert` | A yellow heads-up, such as a closed path. Delete the line when it's over. |
 | `check` | What to look at when checking the route |
-| `first` | The first estimates from the slides |
 | `points` | A rough route, not matched to trails yet |
-| `line`, `kinds`, `miles`, `natureness`, `onTrail`, `inGreen` | The matched route and its numbers. The site writes these. |
+| `line`, `kinds`, `miles`, `natureness`, `onTrail`, `inGreen`, `trees`, `highway`, `paved`, `lights` | The matched route and its numbers. The site writes these. |
 
 ## Where the numbers come from
 
-- **Length** is measured along paths and streets in OpenStreetMap.
-- **Natureness** is the average of two percentages: how much of the run is on trails, and how much is in parks, in woods or beside water.
-- **Run time** uses the pace at the bottom of the list for 3 miles, and gets a little slower as runs get longer.
-- **Travel time** comes from the MBTA's usual schedule: walking, half the usual wait for each line, and the ride. It doesn't know about delays, late nights or a particular departure, so check live directions before you go. The schedule in `data/transit.json` was collected in December 2026 and needs a refresh when service changes.
+**Length** is measured along paths and streets in OpenStreetMap.
+
+**Natureness** scores every few meters of the route from 0 to 100, and takes the average. Each spot adds up:
+
+| What's there | Points |
+| --- | --- |
+| What you run on | Trail 45, small local street 20, bigger streets 14, 8, 3 or 0 as they get wider |
+| In a park, in woods or beside water | 30 |
+| Trees | Up to 30 |
+| Highway or big road close by, above ground | Up to 25 off, fading with distance. Tunnels don't count. |
+| Big parking lot, warehouse or shopping plaza close by | Up to 10 off |
+
+OpenStreetMap doesn't have every tree, so tree cover is on the low side. The weights are at the top of `js/nature.js`.
+
+**Run time** has two parts:
+
+- Pace. The pace at the bottom of the list is for 3 miles, and longer runs are slower. At 9:30 for 3 miles, 6 miles is 9:54 and 13 miles is 10:22.
+- Delays. Each traffic light adds 24 seconds, each mile on streets 24 seconds, and each mile of a run tagged "Crowded" 18 seconds.
+
+**Travel time** comes from the MBTA's usual schedule: walking, waiting and riding. The trip shown isn't always the quickest. One that comes often is worth a few extra minutes, because missing it doesn't matter, and so is a cheaper one. It doesn't know about delays or late nights, so check live directions before you go. The schedule in `data/transit.json` was collected in December 2026 and needs a refresh when service changes. The weights are at the top of `js/transit.js`.
+
+**Neighborhoods** (a trial) are circles around each name on the map, not real borders.
 
 A home that someone picks on the map stays in their own browser. This repository is public, so don't put a home address in a run's file.
 

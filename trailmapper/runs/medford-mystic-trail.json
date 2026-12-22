@@ -5,21 +5,25 @@
   "finish": "Wellington station",
   "done": false,
   "status": "check",
-  "miles": 4.23,
-  "natureness": 64,
-  "onTrail": 61,
+  "miles": 4.22,
+  "natureness": 52,
+  "onTrail": 62,
   "inGreen": 67,
+  "trees": 20,
+  "highway": 28,
+  "paved": 17,
+  "lights": 2,
   "pros": [
-    "Public transit",
-    "Mostly nature"
+    "In nature",
+    "Near transit"
   ],
   "cons": [
-    "Partly on road, next to highway",
+    "Near highway",
+    "Main roads",
     "No midpoints",
-    "No destinations"
+    "No destination"
   ],
-  "notes": "While there are highways, there is a lot of separation, and not too much noise or air pollution.",
-  "first": {"miles":4,"travel":80},
-  "line": "}wyaGtz`qLMGCUyNeNw@[iDg@SJ}@}NsD^mCEgH_@_H@BQ_AGuAWcBgAM_@a@YUUE]~AeIlHeYxBaGzCmGlAfAZq@JJz@kBr@`@vF_ENA^t@fAUhBZtAEjCPpAQvB_AFQrA_@n@qAt@c@rA_BnDsLb@M`BH~AuBNaAS_CRiAvDwL`Bc@n@a@b@_CZyF`AoAjAUlBp@tArCj@H\\SLe@F{Af@gB?c@cCkG?kBZkBIy@WM_B^{A[g@Jo@b@kBD_As@HiCRc@^QtBDVMLm@BgC\\_Aj@Yx@GzAPZK|@uA]_A{C{@XsAh@JDKjBf@NBbB}Ah@oAJyDO{Ct@yCdD_FfAyBbGIXg@?iA}KQiA]}BC",
-  "kinds": "0*13,1*4,0*7,1*2,3*63,1*2,0*3,1,3*12,1"
+  "notes": "Down the Mystic River to Wellington. Highways run nearby, but far enough off that noise and fumes stay low.",
+  "line": "qxyaGbz`qL@KiOoNqEy@o@F}@uNwCZuLe@_H@Jq@QWe@J_BYSSODuBmAUUE]zCyNdAaETc@VMMg@jCuJtA}DtCkGh@eAlAfAZq@JJz@kBr@`@vF_ENA^t@fAUhBZtAEjCPpAQvB_AFQrA_@n@qAt@c@rA_BnDsLb@M`BH~AuBNaAS_CRiAvDwL`Bc@n@a@b@_CZyF`AoAjAUlBp@tArCj@H\\SLe@F{Af@gB?c@cCkG?kBZkBIy@WM_B^{A[g@Jo@b@kBD_As@HiCRc@^QtBDVMLm@BgC\\_Aj@Yx@GzAPZK|@uA]_A{C{@XsAh@JDKjBf@NBbB}Ah@oAJyDO{Ct@yCdD_FfAyBbGIXg@?iA}KQiA]iAC",
+  "kinds": "0*11,1*4,0*5,2*2,0*5,1*2,3*63,1*2,0*3,1,3*12,1"
 }

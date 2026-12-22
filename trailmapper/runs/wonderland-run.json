@@ -5,21 +5,24 @@
   "finish": "Orient Heights station",
   "done": false,
   "status": "check",
-  "miles": 3.78,
-  "natureness": 55,
-  "onTrail": 45,
-  "inGreen": 65,
+  "miles": 3.79,
+  "natureness": 52,
+  "onTrail": 46,
+  "inGreen": 69,
+  "trees": 25,
+  "highway": 0,
+  "paved": 13,
+  "lights": 1,
   "pros": [
-    "Public transit",
-    "Oceanside"
+    "Waterfront",
+    "Near transit"
   ],
   "cons": [
-    "No destination",
+    "Main roads",
     "No midpoints",
-    "Mostly on main roads"
+    "No destination"
   ],
-  "notes": "A lot is on road.",
-  "first": {"miles":3.5,"travel":85},
-  "line": "ozzaGnchpLrLbD`KtBdIx@lGN~D]pDu@rBw@lFiDJaAT]v@CHMzAkCHHjCeERDvGyGjFmErDaCx@k@HJN_@pAaArBuA^u@p@m@tEoBDTfCeA\\G^NzAk@lBg@DOdD{AnBoAJZNBz@m@JRNMn@|@xCpBj@NxCWbEeCTlAEt@g@|BUvAPlBC|@_@bBk@x@YHOb@@l@Pf@hAx@`BLfBMr@e@h@aAl@]bCy@NHxAlCxBdBKjFW|@Af@TtBrAZMnH?tJLRhAFhER_@bJs@dNaAdGsP|o@c@h@?b@k@HU[",
-  "kinds": "3*12,0*7,1*4,3,1*8,0,1*2,0*2,1*2,3*10,1*5,3*19,0,1*3,0*2,1,0*6"
+  "notes": "Down Revere Beach, then past Belle Isle Marsh. A good part of it is on roads.",
+  "line": "yyzaG~chpL|KrC`KtBdIx@hHLbD[pDu@vEuBMa@|BoBHk@b@s@r@OrAsBV\\fA{CVBx@eANZJEvGyGjFmEbAo@nAN\\k@z@aBHJN_@pAaArBuA^u@p@m@zGwCzA_@Ac@bCYfCu@dEsBtCwBLXNlA\\n@fElChDUbEeCTlAEt@g@|BUvAPlBC|@_@bBk@x@YHOb@@l@Pf@hAx@`BLfBMr@e@h@aAl@]bCy@NHxAlCxBdBKjFW|@Af@TtBrAZMnH?tJLRhAFhER_@bJs@dNaAdGsP|o@c@h@?b@]F",
+  "kinds": "3*14,0*10,1*4,3,1*10,3*8,1*5,3*19,0,1*3,0*2,1,0*5"
 }

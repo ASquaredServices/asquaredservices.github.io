@@ -1,24 +1,27 @@
 {
   "name": "Greenway",
-  "area": "Commonwealth Ave Mall, Boston Common and the Rose Kennedy Greenway",
+  "area": "Commonwealth Avenue Mall, Boston Common and the Rose Kennedy Greenway",
   "start": "Hynes Convention Center station",
   "finish": "Haymarket station",
   "done": true,
   "status": "check",
-  "miles": 2.98,
-  "natureness": 68,
-  "onTrail": 65,
-  "inGreen": 71,
+  "miles": 2.97,
+  "natureness": 57,
+  "onTrail": 72,
+  "inGreen": 74,
+  "trees": 42,
+  "highway": 32,
+  "paved": 15,
+  "lights": 12,
   "pros": [
-    "Mostly parks",
+    "Parks",
     "Midpoints"
   ],
   "cons": [
-    "Crowded, congested",
-    "Downtown"
+    "Crowded",
+    "City streets"
   ],
-  "notes": "Street section is a pedestrian street.",
-  "first": {"miles":3,"travel":70},
-  "line": "{cnaGth{pLmBuK_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@\\i@p@{BGi@a@kBgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYUm@aAC}B\\{AzADl@]LaJfBwBfAy@|@}@lBaDvI{AnELb@Sn@BPJApAnCY^",
-  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*6,2,3*3,1,3*10,1*3,3*3,0,1,0*6"
+  "notes": "Park to park through the middle of downtown. The street section is pedestrians only.",
+  "line": "odnaGjf{pLyAkI_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@Xg@d@y@NcAi@uCgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYGa@UMy@AiC`@iArAFn@e@NCNoCh@CIsAP?IgANBNQJy@LsAr@cAfA}@lBaDvI{AnELb@Sn@BPJAbArB",
+  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*5,3*5,1,3*16,1,3*8,0,1,0*5"
 }
