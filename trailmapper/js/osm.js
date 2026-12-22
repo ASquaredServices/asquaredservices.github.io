@@ -4,10 +4,7 @@
 // Used by the "Add a run" and "Fix the route" tools. Data comes from the
 // public Overpass API, so it only runs when someone asks for it.
 
-const ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-];
+const ENDPOINT = "https://overpass-api.de/api/interpreter";
 
 const RAD = Math.PI / 180;
 
@@ -19,30 +16,41 @@ export function meters(a, b) {
 
 // ------------------------------------------------------------- Queries
 
-export async function overpass(query) {
-  let failure;
-  for (const url of ENDPOINTS) {
-    try {
-      const response = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }) });
-      if (!response.ok) throw new Error("The map data service answered " + response.status);
-      return (await response.json()).elements;
-    } catch (error) {
-      failure = error;
-    }
+export class Busy extends Error {}
+
+const WAITS = [3, 6, 12, 24, 30];
+
+async function ask(query) {
+  let response, data;
+  try { response = await fetch(ENDPOINT, { method: "POST", body: new URLSearchParams({ data: query }) }); } catch { throw new Busy("no answer"); }
+  if (!response.ok) throw new Busy("answered " + response.status);
+  // When it's overloaded it can also send an error page, or stop part way with a remark.
+  try { data = await response.json(); } catch { throw new Busy("sent an error page"); }
+  if (/error/i.test(data.remark || "")) throw new Busy(data.remark);
+  return data.elements;
+}
+
+// The service is free and often full, and asks callers to wait a little longer
+// before each new try. `onWait` hears how many seconds the next wait is.
+export async function overpass(query, onWait = () => {}) {
+  for (const seconds of WAITS) {
+    try { return await ask(query); } catch (error) { if (!(error instanceof Busy)) throw error; }
+    onWait(seconds);
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
   }
-  throw failure;
+  return ask(query);
 }
 
 const around = (line, radius) => `(around:${radius},${line.map((p) => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(",")})`;
 
 // The service is much quicker with a simple line and a wider search.
 export const waysQuery = (line, radius = 200) =>
-  `[out:json][timeout:90];way["highway"]${around(simplify(line, 60), radius)};out geom qt;`;
+  `way["highway"]${around(simplify(line, 60), radius)};out geom qt;`;
 
 export function greenQuery(line, pad = 0.006) {
   const lats = line.map((p) => p[0]), lons = line.map((p) => p[1]);
   const box = `(${Math.min(...lats) - pad},${Math.min(...lons) - pad},${Math.max(...lats) + pad},${Math.max(...lons) + pad})`;
-  return `[out:json][timeout:90];(` +
+  return `(` +
     `wr["leisure"~"^(park|nature_reserve|garden|golf_course|common)$"]${box};` +
     `wr["landuse"~"^(forest|meadow|cemetery|recreation_ground|village_green)$"]${box};` +
     `wr["natural"~"^(wood|wetland|beach|scrub|heath|grassland|sand|water)$"]${box};` +
@@ -416,8 +424,9 @@ export const unpackKinds = (text) => text ? text.split(",").flatMap((p) => { con
 
 // The whole job: a rough line in, a measured route out.
 export async function snap(line, options = {}) {
-  const ways = await overpass(waysQuery(line, options.loose ? 350 : 200));
-  const green = await overpass(greenQuery(line));
-  const graph = buildGraph(ways), route = follow(graph, line, options);
-  return { ...measure(graph, route.steps, greenTest(green)), skipped: route.skipped };
+  // One request for both the paths and the green space, so there's less to wait for.
+  const found = await overpass("[out:json][timeout:90];" + waysQuery(line, options.loose ? 350 : 200) + greenQuery(line), options.onWait);
+  const isWay = (e) => e.type === "way" && !!e.tags?.highway;
+  const graph = buildGraph(found.filter(isWay)), route = follow(graph, line, options);
+  return { ...measure(graph, route.steps, greenTest(found.filter((e) => !isWay(e)))), skipped: route.skipped };
 }

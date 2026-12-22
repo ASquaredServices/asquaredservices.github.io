@@ -2,7 +2,7 @@
 
 import { CONFIG } from "../config.js";
 import { h, fill, slugify } from "./util.js";
-import { meters, snap, simplify, spaced, encodeLine, packKinds } from "./osm.js";
+import { Busy, meters, snap, simplify, spaced, encodeLine, packKinds } from "./osm.js";
 import { saveLocal } from "./app.js";
 import { natureColor } from "./map.js";
 
@@ -21,7 +21,7 @@ const length = (path) => path.slice(1).reduce((sum, p, i) => sum + meters(path[i
 
 export function openEditor({ card, map, run, taken, done }) {
   let points = run?.path ? simplify(run.path, 90).map((p) => [...p]) : [];
-  let result = null, busy = "", problem = "", dense = null, pins = [], untouched = !!run?.path;
+  let result = null, busy = "", problem = "", dense = null, pins = [], untouched = !!run?.path, closed = false;
   const text = (key, label, props = {}) => h("label", {}, h("span", {}, label), h(props.rows ? "textarea" : "input", { name: key, value: Array.isArray(run?.[key]) ? run[key].join("\n") : run?.[key] ?? "", autocomplete: "off", ...props }));
 
   const status = h("div", { className: "route" });
@@ -101,14 +101,16 @@ export function openEditor({ card, map, run, taken, done }) {
   }
 
   async function match() {
-    busy = "Matching to real trails. This can take a minute when the free map service is busy.";
+    const say = (text) => { if (!closed) { busy = text; show(); } };
+    const onWait = (seconds) => say(`The free map service is full right now. Trying again in ${seconds} seconds.`);
     problem = "";
-    show();
+    say("Matching to real trails. This can take a minute.");
     try {
-      result = dense ? await snap(dense, { reach: 45, pull: 15 }) : await snap(points, { loose: true, reach: 90, pull: 6 });
+      result = dense ? await snap(dense, { reach: 45, pull: 15, onWait }) : await snap(points, { loose: true, reach: 90, pull: 6, onWait });
     } catch (error) {
-      problem = /answered|fetch|network|load/i.test(error.message) ? "The map service is busy right now. Try again in a few minutes, or save the run and match it later." : error.message + ". Try moving a point onto a path.";
+      problem = error instanceof Busy ? "The map service is busy right now. Try again in a few minutes, or save the run and match it later." : error.message + ". Try moving a point onto a path.";
     }
+    if (closed) return;
     busy = "";
     show();
   }
@@ -116,7 +118,6 @@ export function openEditor({ card, map, run, taken, done }) {
   function save(event) {
     event.preventDefault();
     const value = (k) => form.elements[k].value.trim(), many = (k) => value(k).split("\n").map((s) => s.trim()).filter(Boolean);
-    if (busy) return;
     let slug = run?.slug;
     if (!slug) {
       const base = slugify(value("name")) || "run";
@@ -132,6 +133,7 @@ export function openEditor({ card, map, run, taken, done }) {
   }
 
   function close(slug, publish) {
+    closed = true;
     pins.forEach((p) => p.remove());
     map.draft(null);
     map.pick(null);
