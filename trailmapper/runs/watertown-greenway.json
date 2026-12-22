@@ -1,0 +1,24 @@
+{
+  "name": "Watertown Greenway",
+  "area": "Alewife to Waltham by the Watertown-Cambridge Greenway and the Charles",
+  "start": "Alewife station",
+  "finish": "Waltham station",
+  "done": false,
+  "status": "check",
+  "miles": 7.5,
+  "natureness": 92,
+  "onTrail": 93,
+  "inGreen": 90,
+  "pros": [
+    "River!",
+    "All separated trail"
+  ],
+  "cons": [
+    "No midpoints",
+    "Awkward transfer between the greenway and the Charles"
+  ],
+  "notes": "Further down the Charles River. The bus may be faster from Waltham than commuter rail.",
+  "first": {"miles":7.5,"travel":75},
+  "line": "yhwaGhyeqLvBW~@uBpAOhKrBdCj@dBx@nBrBT@~D`Dt@~ANp@WjBZJZmA~ByC^cAvBmDPR`AwAb@QvDObB^fFbETv@FfC|AhB`ApBfA|AjEAnBe@rHhKpCbCjEzBrVrKjBdAjBhBtGrJjCjC|KxGvClAHx@b@MxDdCrCpCfA|AlBxDb@@n@|AzHlCl@BIjBDJlGHTFr@lBDbAMnAN^L?BlAe@lAAhBApC?dAS^@p@Sb@Gv@Nj@wAzAs@~AYlAAxASpAE`@b@R^`BzGzQt@fDb@lDZrFj@`EHrBE|Cu@|GiArFcBjFqB~EwBtCmDvCiHpDq@t@W`AJnCx@x@P?Wz@F`@OvFcAlEBzCb@tAGj@TVDvB^lDs@dDkBlA{@dAqAvEqDzEg@xAfAxCN|@CvAo@nCIjBf@hB`C|DjAlC|@|Ft@lB]~J\\`@tBxBGb@rBfEp@ZT`B{@lHDpCd@~GK|Ao@xC_AdBYfBgBk@MDEtA}A|Bs@bCU~CgAfB@fAWdAaA|A[Lc@lBq@hA|Bj@E^]XsDtJYlBuAbFm@nEuArE[h@aAj@iAF}CxD}@jCc@jEo@fCyCzCuCnGa@lBG|BZbCh@`AgBlCu@f@}@Py@zCPR",
+  "kinds": "3*4,2*6,3*39,0*4,1*4,3*5,2,3*4,2*7,3*48,1*2,0,3*24,1*2,3*20,1,0*3"
+}

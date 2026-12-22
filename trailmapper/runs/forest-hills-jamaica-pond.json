@@ -1,0 +1,24 @@
+{
+  "name": "Forest Hills/Jamaica Pond",
+  "area": "Jamaica Pond and the Arboretum",
+  "start": "Riverway station (Green Line E)",
+  "finish": "Forest Hills station",
+  "done": false,
+  "status": "check",
+  "miles": 3.5,
+  "natureness": 71,
+  "onTrail": 68,
+  "inGreen": 74,
+  "pros": [
+    "Public transit",
+    "Almost entirely nature",
+    "Extendable"
+  ],
+  "cons": [
+    "No destinations",
+    "No midpoint"
+  ],
+  "first": {"miles":3.5,"travel":100},
+  "line": "a}jaG|a`qLTrBH`EJJd@EbFzAjGjDHWtBz@lEXpAh@b@Gp@^~@I~@{@`ASt@rA|GtB`@`@XhAG`BP`Bh@nBdBk@XB|@xAxArAZMPe@@uBX}AEk@Xm@Dk@Zo@j@@vCnBC`DVr@YxCLf@d@l@\\FXv@rAH^bARg@?aEMwCtAyCh@cCj@?`Cr@nCB|Eb@x@t@lHdLb@MFb@XTp@nBFAbBjGx@b@fALtE[zDaApBoADRtBoCJdAp@p@@_AZ_AzA}AfAk@hAp@FKNLhC~DR`@r@j@rBn@jBJtBW~Au@`DiCfDg@ZS\\g@z@aDv@g@B_@n@fAf@P@vBP\\tBIbAJe@eBNq@E{@RAe@cI_BoGFEgAqFLyBzAV",
+  "kinds": "0,1*3,3*53,0*18,1*4,3*13,1,3*8,0*7"
+}

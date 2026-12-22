@@ -1,0 +1,24 @@
+{
+  "name": "Lexington ½ Marathon",
+  "area": "Minuteman Bikeway, Davis Square to Lexington and back",
+  "start": "Davis station",
+  "finish": "Alewife station",
+  "done": false,
+  "status": "check",
+  "alert": "Alewife Linear Park has been closed for rebuilding. The city says it reopens December 23, 2026, so check before you go.",
+  "miles": 13.14,
+  "natureness": 99,
+  "onTrail": 99,
+  "inGreen": 99,
+  "pros": [
+    "All separated trail"
+  ],
+  "cons": [
+    "No midpoints",
+    "Monotonous?",
+    "Out and back"
+  ],
+  "first": {"miles":13,"travel":60},
+  "line": "itwaGxhbqLIAeAhHWdLYlBQtGJrCSd@FvD]zLWnD@tGd@tGV^pBLTNLhCZrBbFHy@hDAbCc@nBAdBgBn@g@d@`ApIuA?kAv@sA\\s@v@aE|AwBr@{BPyAl@Wf@w@b@yQpHsAZmAx@iJlDeDz@kGz@cCv@{C|AyAjAwErF_ChBsBdAqIfBkAsAgApDa@|@_@k@WGeC|BuA|AsAvCySds@oA|Im@tKaAtFkBlEwPtXo@`By@jDa@dEG|CpBfm@JxG_D~q@o@lGoAnGyD~M_I~ZqAjCqDfEyc@~]kSvOwDdCwM|KeF~E}AfBaEfH{CjKFjB_@Lo@zCn@{C^MGkBzCkK`EgH|AgBdF_FvM}KvDeCjSwOxc@_^pDgEpAkC~H_[xD_NnAoGn@mG~C_r@KyGqBgm@F}C`@eEx@kDn@aBvPuXjBmE`AuFl@uKnA}IxSes@rAwCtA}AdC}BVF^j@`@}@fAqDjArApIgBrBeA~BiBvEsFxAkAzC}AbCw@jG{@dD{@db@uPv@c@Vg@xAm@zBQvBs@`E}Ar@w@rA]jAw@tA?aAqIf@e@fBo@@eB",
+  "kinds": "3*48,0*2,3*72,0*2,3*24"
+}

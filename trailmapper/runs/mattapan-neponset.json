@@ -1,0 +1,27 @@
+{
+  "name": "Mattapan/Neponset Trail",
+  "area": "Neponset River, Mattapan to Quincy",
+  "start": "Mattapan station",
+  "finish": "North Quincy station",
+  "done": true,
+  "status": "check",
+  "miles": 4.48,
+  "natureness": 76,
+  "onTrail": 76,
+  "inGreen": 75,
+  "pros": [
+    "In a beautiful nature reserve",
+    "Direct public transit access",
+    "Cool old train",
+    "Adjustable length",
+    "Destinations"
+  ],
+  "cons": [
+    "Long train ride",
+    "Partially in city"
+  ],
+  "notes": "Highway section is unpleasant.",
+  "first": {"miles":4.5,"travel":100},
+  "line": "ik~`Ghl|pLKRYUmAkBiBuBSPmFyKJOGMT[Oo@Hc@QqADeC`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBmAwK?sB}AiXI_UMgD_@oCoAqFcAcCmHcMgFyHwCkHuNgVwCeJ}DcQaBoEyEkIkCqDk@i@cD}AaAqAuByKsAsAAcBa@i@T[gCqELQaAoD[j@Q[i@EcC|EK^DJlB{D|BgF~E}III^a@Yf@Vg@Wd@BYZSLt@\\Vh@[vGiKz@a@N}@TI@_@tJmOnJgNxAfCrF}F",
+  "kinds": "0*3,2,0*3,1,3*44,1*2,0*3,2,3*9,1*3,0*9"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Alewife Loop",
+  "area": "Alewife and Fresh Pond, Cambridge",
+  "start": "Alewife station",
+  "finish": "Alewife station",
+  "done": false,
+  "status": "check",
+  "check": "It was traced from a map screenshot. Check the corner by Concord Avenue, where it cuts through the golf course parking lot and the map has a gap.",
+  "miles": 4.11,
+  "natureness": 83,
+  "onTrail": 86,
+  "inGreen": 80,
+  "pros": [
+    "Mostly in nature",
+    "Public transit access"
+  ],
+  "cons": [
+    "Must go on main roads",
+    "No destination",
+    "No midpoint"
+  ],
+  "first": {"miles":4.5,"travel":60},
+  "line": "}nwaGlueqLAPgBn@g@d@x@pGNfEp@bAt@rMF`POjn@FpKz]qHFw@ZDJUr@ZtAErAPpF_Fv@NfB|@rClCfC^|DVjBGjEwBp@mBrAuAlAmBnCiAd@gAz@o@t@\\Vy@GmA_@UgATT{@IyDJ_B|@{D~@oBnCYr@c@Zg@P}@@aHJuACy@kAaCwFcIwBRc@~AP`Ck@hAy@V}@r@_Ak@KsATqBf@_Bd@a@gA}AaAqB}AiBGgCUw@gFcEcB_@wDNq@\\s@jAQSMTo@q@kB~Cu@^sAAu@UcG}EaD}AuCq@oLeCk@JgJB",
+  "kinds": "3*9,2,0*7,1,3*58,2*5,3*3"
+}

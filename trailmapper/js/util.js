@@ -1,0 +1,63 @@
+// Small helpers shared by the other files.
+
+export function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "style") for (const [k, v] of Object.entries(value)) node.style.setProperty(k, v);
+    else if (key in node && key !== "list" && key !== "form") node[key] = value;
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...real(children));
+  return node;
+}
+
+const real = (children) => children.flat(3).filter((c) => c !== null && c !== undefined && c !== false);
+export const fill = (node, ...children) => node.replaceChildren(...real(children));
+
+const SVG = "http://www.w3.org/2000/svg";
+export function icon(d, size = 18) {
+  const svg = document.createElementNS(SVG, "svg"), path = document.createElementNS(SVG, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", size);
+  svg.setAttribute("height", size);
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("icon");
+  path.setAttribute("d", d);
+  svg.append(path);
+  return svg;
+}
+
+export const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem("trailmapper." + key)) ?? fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try {
+      if (value === null) localStorage.removeItem("trailmapper." + key);
+      else localStorage.setItem("trailmapper." + key, JSON.stringify(value));
+    } catch { /* private browsing: settings last until the page closes */ }
+  },
+};
+
+export const slugify = (name) => name.toLowerCase().replace(/½/g, "half").normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
+// 95 -> "1h 35m"
+export function duration(minutes) {
+  const m = Math.round(minutes);
+  if (m < 60) return m + " min";
+  return Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "");
+}
+
+// 485 -> "8:05 am"
+export function clock(minutes) {
+  const m = ((Math.round(minutes) % 1440) + 1440) % 1440, hour = Math.floor(m / 60);
+  return ((hour + 11) % 12 + 1) + ":" + String(m % 60).padStart(2, "0") + (hour < 12 ? " am" : " pm");
+}
+
+// Races get slower with distance at a well-known rate (Riegel's formula), and
+// easy runs do too: a 9:30 mile over 3 miles is about 10:25 over 13.
+export const runMinutes = (miles, pace) => miles * pace * Math.max(1, miles / 3) ** 0.06;
+
+export const paceText = (p) => Math.floor(p + 1e-6) + ":" + String(Math.round((p % 1) * 60) % 60).padStart(2, "0");

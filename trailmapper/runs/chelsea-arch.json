@@ -1,0 +1,23 @@
+{
+  "name": "Chelsea Arch",
+  "area": "Chelsea to East Boston",
+  "start": "Chelsea station",
+  "finish": "Airport station",
+  "done": true,
+  "status": "check",
+  "miles": 2.6,
+  "natureness": 45,
+  "onTrail": 45,
+  "inGreen": 46,
+  "pros": [
+    "70% separated trail"
+  ],
+  "cons": [
+    "Short for the travel time",
+    "Hard scheduling"
+  ],
+  "notes": "We did this unprepared. Decent run, but a lot of unpleasant-ish street running.",
+  "first": {"miles":2.75,"travel":90},
+  "line": "cswaGxfrpLl@eAJcANKD}AhBUCUZGEa@tEcA@k@vD}DuJmSfGeGBi@_CyEMa@n@cFb@g@Ug@TgBz@uDpBuEhC}DhBmBrDiCvJaFFi@pEsBLi@Z[pB`@Hk@`@?fAm@xJuEfAEpBd@DSfBv@xAfAjQbTdEeHlARZt@jClCJ`@a@hABn@hAdAhC~D~EhFlExF",
+  "kinds": "0*15,2*5,3*11,0*3,1,0*7,3*10"
+}

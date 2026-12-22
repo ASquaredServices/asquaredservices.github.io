@@ -1,0 +1,27 @@
+{
+  "name": "Deer Island",
+  "area": "Point Shirley and Deer Island, Winthrop",
+  "start": "Point Shirley, Winthrop",
+  "finish": "Point Shirley, Winthrop",
+  "done": false,
+  "status": "check",
+  "miles": 4.09,
+  "natureness": 66,
+  "onTrail": 61,
+  "inGreen": 72,
+  "pros": [
+    "Beautiful view",
+    "Not busy",
+    "Good trail"
+  ],
+  "cons": [
+    "Requires bus ride, long trip",
+    "No midpoints",
+    "No destination",
+    "Some on main road"
+  ],
+  "notes": "The facility doesn't make the island bad, it is still nice either way. Also, driving is much faster.",
+  "first": {"miles":3.75,"travel":140},
+  "line": "elqaG~ddpLlFtAIz@hA`@nOtBhAj@l@BlScHtBcAv@wAzAoEd@s@lCOx@]HR\\i@|AiFvAgDdAkAx@g@jC]xAsAfAsC`@?l@iA|BkClAyBbB_FTaBd@kAfBwB|BgBKcBLOxGu@rEcED[YyAPEUmABc@b@w@bB_Aj@uCt@_BG_@sAKgAXUSmBRmGzA{Gv@mBMcAkAm@WWe@_@AuSjLcEpE}D`ILLEVkBlD_@jC?hAjDvHFbBKtAyD|Nq@fEGrB`@t@B`@jAhAq@nB{AjD_CdAySzGiBq@oOuBiAa@H{@mFuA",
+  "kinds": "0*2,1,0*4,1*7,3*58,1*4,0*3,1,0*2"
+}

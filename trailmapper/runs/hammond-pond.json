@@ -1,0 +1,24 @@
+{
+  "name": "Hammond Pond Reservation",
+  "area": "Hammond Pond and Webster Woods, Newton",
+  "start": "Chestnut Hill station",
+  "finish": "Newton Centre station",
+  "done": false,
+  "status": "check",
+  "miles": 3.39,
+  "natureness": 62,
+  "onTrail": 61,
+  "inGreen": 63,
+  "pros": [
+    "Public transit",
+    "All nature"
+  ],
+  "cons": [
+    "No midpoints",
+    "Takes main roads"
+  ],
+  "notes": "This is fully nature, but starts and ends with roads.",
+  "first": {"miles":3.5,"travel":120},
+  "line": "g}iaGjljqLBh@Ul@|AI~@a@F^lDg@dBgB`Cg@|Ao@d@rCG~AtCvPCPd@pCI\\|AzGLGEhB^bEsAVy@r@k@rA{@b@{HeA{Ak@[WIg@OQeCcAw@Du@t@Cd@fAdE_@VQ~@s@Mu@dAe@T?d@[jBaA~@s@VeBe@?iA`@kBe@wBrAeBPcAGYTi@I[GCKXkAbAeAj@iAOoANGpCPhCb@Ad@v@z@h@j@OV\\Df@t@Zz@HhBwAV|@bAd@h@pBHfAh@hA\\xBOrAWHFdDS|@ZzBX^z@?nB`@dAApBn@Vf@VFH^rBJRb@Fz@kAlEq@bEy@bAqBo@q@?mAXeCc@qD|@mBmDa@S]Fs@fHq@~CqDbKPf@IR_@vSHPcAhCnAbE",
+  "kinds": "2*2,0*18,1*2,3*35,0*2,3*43,1,0*7"
+}

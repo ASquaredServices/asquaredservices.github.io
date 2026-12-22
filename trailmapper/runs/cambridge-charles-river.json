@@ -1,0 +1,27 @@
+{
+  "name": "Cambridge Charles River",
+  "area": "Kendall to Harvard Square along Memorial Drive",
+  "start": "Broadway at Portland Street",
+  "finish": "Harvard station",
+  "done": true,
+  "status": "check",
+  "check": "It was traced from a map screenshot. It starts at Broadway and Portland Street.",
+  "miles": 3.58,
+  "natureness": 59,
+  "onTrail": 45,
+  "inGreen": 73,
+  "pros": [
+    "Waterfront",
+    "Close by, with transit",
+    "Destination (Harvard Square)",
+    "Possible loop"
+  ],
+  "cons": [
+    "Crowded?",
+    "Runs on busy streets",
+    "No midpoint or major shortcut"
+  ],
+  "first": {"miles":3.5,"travel":20},
+  "line": "arqaG|d|pL`@FjM~FjAv@tEZt@p@xBhGTC`@|@jBkDVp@hCeEhCqBn@MRWlEgBrFtUPl@NItC~LQFpGjXr@hEN~AXzIC`J_@jEkAxExAVC|@FRiAnBu@t@J`Bh@`ADx@ZNShAcBxEwAtCi@\\q@L{AEgAN[gAc@`@o@_@eCzAaCn@gDf@oOrAyOPsIe@iCH{Bb@mGdEoBzC_AdEMjBA`I]pFc@]EDyLkJ{A}AKDuCaC",
+  "kinds": "0*12,3*2,0,1*13,3*33,1,0*4"
+}

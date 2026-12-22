@@ -1,0 +1,24 @@
+{
+  "name": "Harvard/Charles Loop",
+  "area": "Charles River from Harvard Square to Arsenal Street",
+  "start": "Harvard station",
+  "finish": "Harvard station",
+  "done": true,
+  "status": "check",
+  "miles": 4.79,
+  "natureness": 69,
+  "onTrail": 51,
+  "inGreen": 86,
+  "pros": [
+    "Nature, riverside",
+    "Public transit"
+  ],
+  "cons": [
+    "Some on main roads",
+    "Must full send 5 miles",
+    "No destination"
+  ],
+  "first": {"miles":5,"travel":40},
+  "line": "g_saGjqaqLbS`Pe@lBmApBuApAaEpCqBtBaDdEDHs@lAFPoBpE}@vDYlCGlDJpC\\lCr@bCpCrERpAAdAj@N`@`@b@bBhGWLLh@DB]RgA|CYfCTnCnApBvBxErJvGhJnAdDZjCEbC{@`GQxCL~CZ`BJGt@nBrChEdKxKl@J\\YLa@\\_HeDoFeA_Ci@B_@yDgEcEY}@@y@lBoARg@A_@m@sBPwDSwAcAyD_A_BUmAeAYOYk@]Uk@w@m@wAoCo@Wc@{@u@wBy@{DaAgHqAkDeBsBmBgAuBa@cBB}A^yAz@eChDwAfA{ANk@[g@{@s@qCSaBMkCPaFl@gCnAsCzAkBlBgApCc@vDKp@YbA}@h@}@^eAhBqHB_@IW{EaECJe@m@cSaP",
+  "kinds": "0,1*21,3,0*4,1*15,3*63,1,3*2,0"
+}

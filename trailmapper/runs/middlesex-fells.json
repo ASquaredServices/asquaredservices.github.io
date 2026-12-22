@@ -1,0 +1,25 @@
+{
+  "name": "Middlesex Fells Reservation",
+  "area": "Eastern Fells, Malden and Medford",
+  "start": "Oak Grove station",
+  "finish": "Oak Grove station",
+  "done": true,
+  "status": "check",
+  "miles": 3.82,
+  "natureness": 75,
+  "onTrail": 74,
+  "inGreen": 76,
+  "pros": [
+    "Public transit",
+    "All nature",
+    "Destination maybe"
+  ],
+  "cons": [
+    "No midpoints",
+    "Crowded?"
+  ],
+  "notes": "This is fully nature, but starts and ends with roads.",
+  "first": {"miles":4,"travel":90},
+  "line": "qo_bG|`xpLeBGuFdAKlP}CYkBhG_CyAi@KmBD[YuJgCLd@?h@k@`CoAnAo@Z_@AoA~@H`@Mr@@t@a@Z@XUt@HHEvA]~@Q~AkAvCeGa@OdAs@|@IbAcDpCYx@Dr@bB`Az@hG`@d@Wj@FfBi@nDZlC_AzDHx@T`@GRCtC@zALhA[pBJbANXn@\\rADu@rAGj@Vj@rFnCPVN`A\\b@pB]d@Jd@IVc@n@Wp@Lb@\\Pr@Mx@V~Br@a@lAcDHuAd@kA{@kA]gAxBW`Bq@^Sx@qApBm@h@{@\\KYgCZeCbDoEbB{E|A{CQo@[QM}@@s@Sa@Ci@|@m@BgAsAy@C_A[eAIcAr@eADe@i@YcAKAWhA_CPiASM?aA`@aB_@kAZSLm@YaCFy@j@iANu@Oe@oBuAg@oBjBiG|CXJmPtFeAdBF",
+  "kinds": "0*4,3*24,1,3*55,0*5,3*33,0*4"
+}

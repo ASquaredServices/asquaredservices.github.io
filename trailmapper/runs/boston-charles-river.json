@@ -1,0 +1,27 @@
+{
+  "name": "Boston Charles River",
+  "area": "Harvard Bridge, the Esplanade and Longfellow Bridge",
+  "start": "Broadway at Portland Street",
+  "finish": "Broadway at Portland Street",
+  "done": true,
+  "status": "check",
+  "check": "It was traced from a map screenshot. It starts and ends at Broadway and Portland Street.",
+  "miles": 3.55,
+  "natureness": 46,
+  "onTrail": 40,
+  "inGreen": 51,
+  "pros": [
+    "Riverside",
+    "Local"
+  ],
+  "cons": [
+    "Crowded?",
+    "On main roads",
+    "No midpoint",
+    "No destination"
+  ],
+  "notes": "Bridge is steep.",
+  "first": {"miles":3.75},
+  "line": "{sqaG~a|pLfAv@dPtHjGx@vDfK`FyIl@o@|BgBhGeClAm@VB`A_@lKcEbC_AhIaD`Aa@COu@XEQt@Ym@sF{CeRGaFKu@uCiPo@qAkAoDsDcTgAcFiAuBq@o@qEgCOk@?g@eJqCWi@}@o@c@Hg@|@a@FOIm@cCyAFGzAQvESpGSlGUxGc@xMs@dSOHa@xA}@`BkA`DaElNMG_DnKe@E_B|Fs@JyBrC",
+  "kinds": "0*5,2,0*2,1*3,0,1,0,1,3*26,2,0,1,0,1,0,1,0*3,1,0*3,3*2,0*3"
+}

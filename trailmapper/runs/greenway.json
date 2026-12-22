@@ -1,0 +1,24 @@
+{
+  "name": "Greenway",
+  "area": "Commonwealth Ave Mall, Boston Common and the Rose Kennedy Greenway",
+  "start": "Hynes Convention Center station",
+  "finish": "Haymarket station",
+  "done": true,
+  "status": "check",
+  "miles": 2.98,
+  "natureness": 68,
+  "onTrail": 65,
+  "inGreen": 71,
+  "pros": [
+    "Mostly parks",
+    "Midpoints"
+  ],
+  "cons": [
+    "Crowded, congested",
+    "Downtown"
+  ],
+  "notes": "Street section is a pedestrian street.",
+  "first": {"miles":3,"travel":70},
+  "line": "{cnaGth{pLmBuK_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@\\i@p@{BGi@a@kBgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYUm@aAC}B\\{AzADl@]LaJfBwBfAy@|@}@lBaDvI{AnELb@Sn@BPJApAnCY^",
+  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*6,2,3*3,1,3*10,1*3,3*3,0,1,0*6"
+}

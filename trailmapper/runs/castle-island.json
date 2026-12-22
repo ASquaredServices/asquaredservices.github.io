@@ -1,0 +1,25 @@
+{
+  "name": "Castle Island",
+  "area": "South Boston waterfront",
+  "start": "Broadway station",
+  "finish": "JFK/UMass station",
+  "done": false,
+  "status": "check",
+  "miles": 5.57,
+  "natureness": 69,
+  "onTrail": 64,
+  "inGreen": 74,
+  "pros": [
+    "Public transit",
+    "Scenic"
+  ],
+  "cons": [
+    "No midpoints or shortcuts",
+    "No destination",
+    "Crowded"
+  ],
+  "notes": "Much of this is crowded or on busy streets.",
+  "first": {"miles":5.5,"travel":65},
+  "line": "aemaGtgupLv@mFKEtBqN`AwBAe@sA}AAYnA}BFJpHuMDFJc@zJiQDKIKjCaFG{WAqDKmWO?Es@FSCcGCyIUeKOa]HG?_@^CEs@YSm@iAMm@?u@tB}Hh@cAGSJOoAgDq@oCk@{FUmHGcJLiCVc@FNjAyB?qGhBy@rBkC~@]z@Gz@JbDnAlA?dAX`HrCzGrEhEhE?r@X\\MzBi@rFkAvF{ApEwHrPx@z@Ld@x@jOzAxH|BfInFvNvBzHMDhAjF^jDLA?zEo@nGPFwAtJ[zDKhELzNj@zCr@zBrCpFxEfFGRx@j@vEjBtD`@Aj@tG@dEf@jBlAhBfDx@Sp@RhBSRf@CVc@jBn@ZJ\\P?B`A",
+  "kinds": "0*17,1,0*3,2*2,3*5,1*2,3*6,1*10,3*27,1*4,3*20,1,0*9"
+}

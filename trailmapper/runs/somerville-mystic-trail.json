@@ -1,0 +1,25 @@
+{
+  "name": "Somerville/Mystic Trail",
+  "area": "Mystic River, Sullivan Square to Tufts",
+  "start": "Sullivan Square station",
+  "finish": "Medford/Tufts station",
+  "done": false,
+  "status": "check",
+  "alert": "OpenStreetMap showed the path through Draw Seven Park closed for construction in December 2026. Check before you go.",
+  "miles": 3.78,
+  "natureness": 63,
+  "onTrail": 64,
+  "inGreen": 62,
+  "pros": [
+    "All separated trail"
+  ],
+  "cons": [
+    "Crowded",
+    "No midpoints",
+    "Takes a mile of roads"
+  ],
+  "notes": "Taking the CT2 bus to Sullivan Square is much faster.",
+  "first": {"miles":4,"travel":75},
+  "line": "kduaGpbypL?KO@?aEL?AWK?Si@OPWQFKo@WL][Y`@oA?a@oHeDkFwB[Qo@O]J}NnHs@~AyGhDU^oCh@oBfAiALgHbDMdBPzBg@Re@f@q@bCWtBSZYFM|Bm@hD}DvLQXg@NsDYSRO|@@j@dArBBbAIz@yBtEIbAh@~DtCdIVhFYfC]f@a@tAoC`EyFdG{BdBoCWqAXq@v@_DvGyLlJSrB}BhM@lBLXXFk@h@?v@WTDJaHrGbBbMIBJj@IBdD~U|HtWkDxCa@`BkCnB{Az@IGO`@KAt@p@wA`Ba@L",
+  "kinds": "0*15,2,0,1,3*46,1,0*16,3*6,0*3"
+}

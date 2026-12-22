@@ -1,0 +1,24 @@
+{
+  "name": "Northern Strand Community Trail 2",
+  "area": "Malden to Lynn through Saugus",
+  "start": "Malden Center station",
+  "finish": "Lynn",
+  "done": true,
+  "status": "check",
+  "check": "It was traced from a map screenshot. Check the finish, which looks like the temporary Lynn station.",
+  "miles": 8.76,
+  "natureness": 66,
+  "onTrail": 87,
+  "inGreen": 45,
+  "pros": [
+    "All separated trail"
+  ],
+  "cons": [
+    "No midpoints at all!",
+    "Semi-reliable transit in Lynn"
+  ],
+  "notes": "The 85 bus to Sullivan does not run on weekends, so another way will be needed. Red/Orange takes 15 more minutes. Travel from Lynn is likely shorter than posted (70 minutes instead of 90?).",
+  "first": {"miles":8.75,"travel":90},
+  "line": "aj}aGxsxpLPa@RHn@oCt@{^GkBHYH_EGeC]oB_B{Eg@i@Dq@USDa@O{Bq@_A}EsKwDaIeBuEmBeIo@gGmBwk@MgJiEw|AUoGi@cHuA{JcA{Es@yBN]k@s@wBiG{CiGoNiYgCkEgBoBqBsAgAe@}Co@mAEkF@]I[\\oCIic@EuJ~@uBb@Y`@IM]Yq@h@kZnFqBFsDMaGqAcDwAyCuB}BcBgBaDoAsC{@oDw@}F]qG@gBFoEl@eKhBm^nCwj@bC}b@lDqu@BeFGwA[u@AmAQm@EaBk@aDqFaU}AuGSkB]w@}AgGQuAJsB^cBp@yA{@cAy@iAc@cC?qAYgEOyBPgE]uNyAqPkAwQoAiIe@_D?w@Lq@i@u@MuMh@uH^aAq@y@LWTiDYc@h@_BVaDo@_@Bi@oByF",
+  "kinds": "0*12,2*4,3,2*16,3*6,2,3*2,2*2,3*5,2*6,3*2,2*4,3*2,1,3*2,2,3*3,2*4,3*4,2*3,3,2*5,3*4,2,3*5,2*3,0*13"
+}
