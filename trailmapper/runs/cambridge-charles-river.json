@@ -15,17 +15,21 @@
   "lights": 11,
   "pros": [
     "Waterfront",
-    "Close by",
+    "Great views",
+    "Close to home",
     "Near transit",
     "Destination",
-    "Can be a loop"
+    "Works as a loop"
   ],
   "cons": [
     "Crowded",
     "Main roads",
-    "No midpoints"
+    "Near highway",
+    "Many stoplights",
+    "No shortcuts"
   ],
   "notes": "Up the river along Memorial Drive, finishing in Harvard Square.",
-  "line": "gqqaGde|pLrM~FjAv@tEZt@p@xBhGTC`@|@jBkDVp@hCeEhCqBn@MRWlEgBxK`e@fAc@`AhIfEvQl@~Fe@@TxIErI]pDkAxExAVC|@FRiAnBu@t@J`Bh@`ADx@ZNShAcBxEwAtCi@\\q@L{AEgAN[gAc@`@o@_@eCzAaCn@gDf@oOrAyOPsIe@iCH{Bb@mGdEoBzC_AdEMjBA`I]pFc@]EDyLkJ{A}AKD_CkBOF",
-  "kinds": "0*11,3*2,0,1*2,3*3,1*6,3*33,1,0*5"
+  "line": "gqqaGde|pLrM~FjAv@tEZt@p@xBhGTC`@|@jBkDVp@hCeEhCqBn@MRWlEgBxK`e@fAc@`AhIfEvQl@~Fe@@TxIErI]pDkAxExAVC|@FRiAnBu@t@B^F`Ah@`ADx@ZNShAcBxEwAtCi@\\q@L{AEgAN[gAc@`@WOWOeCzAaCn@wBZo@JgGh@gGh@eCBsKLsIe@iCH{Bb@cAp@iErCoBzC_AdEMjBA`IC`@YnEc@]EDeEcDsFgEQQiAkAKDUQiByAOF",
+  "kinds": "0*11,3*2,0,1*2,3*3,1*6,3*40,1,0*8",
+  "levels": "3*16,2*3,3*6,2*5,1*14,3*4,2*2,3*2,2*5,1*6,2*2,3*2,4*2,3*3,4*2"
 }

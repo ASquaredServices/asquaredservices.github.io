@@ -2,16 +2,29 @@
 
 A map and catalog of runs around Boston. It is plain HTML, CSS and JavaScript with no build step, so the folder works anywhere files can be served.
 
-On the map, runs are green and everything else stays neutral. The signpost button above the zoom buttons shows other trails too, in a paler green. When a run is picked, its street stretches turn orange.
+On the map, runs are green and everything else stays neutral. Pick a run to see it in four colors:
+
+| Color | Name | Meaning |
+| --- | --- | --- |
+| Green | Natural | A trail or path |
+| Yellow | Quiet | A small street, or a trail with a highway not far off |
+| Orange | Busy | A main road, or a trail right next to a highway |
+| Red | Harsh | A busy road with no trees, park or water beside it, or a street right next to or under a highway |
+
+The start is a green dot and the finish is a red one. A loop has one dot, half green and half red.
+
+The buttons in the bottom right corner switch between dark and light, show other trails, show transit lines, and zoom. Click a transit line to see its stations. Click a neighborhood or town's name to see only the runs near it, and click it again, or an empty part of the map, to see them all.
 
 ## Add or change a run on the site
 
 1. Click **Add run**. To change a run, open it and click **Edit** or **Fix it**.
-2. Click along the route on the map, or open a GPX file (Strava, onthegomap and most watches can export one).
-3. Click **Match to trails**. This finds the real paths and works out the length and natureness.
-4. To adjust the route, drag the line anywhere. Each drag adds a point, and only the part next to it changes. Double-click a point to remove it.
-5. Fill in the rest and click **Save**. The change is now in your browser only.
+2. Click along the route on the map, or open a GPX file (Strava, onthegomap and most watches can export one). The route takes the fastest way along paths and streets between the points you click.
+3. To adjust it, drag the line anywhere. Each drag adds a point, and only the part next to it changes. Double-click a point to remove it.
+4. A point that's a little off moves onto the nearest path. If it's more than 60 meters from any path or street, such as in the middle of the river, the lines to it turn red and the run can't be saved until the point is moved or removed.
+5. Fill in the rest and click **Save**. The change is now in your browser only. The natureness score and the final colors take up to a minute, and you don't have to wait for them.
 6. Click **Publish** at the bottom of the list, and follow the steps there to show it to everyone.
+
+If a route ends within 150 meters of where it starts, it becomes a loop.
 
 ## Publish changes
 
@@ -46,7 +59,7 @@ Create a file in `runs/`, such as `runs/castle-loop.json`. Only `name` and `poin
 }
 ```
 
-The run shows up as a dotted, rough line. To make it exact, open it on the site, click **Fix it**, then **Match to trails**.
+The run shows up as a dotted, rough line. To make it exact, open it on the site, click **Fix it**, then **Save**.
 
 To remove a run, delete its file and take its name out of `runs/index.json`.
 
@@ -59,12 +72,12 @@ To remove a run, delete its file and take its name out of `runs/index.json`.
 | --- | --- |
 | `name`, `area`, `start`, `finish` | Shown on the run's card |
 | `notes` | The description |
-| `pros`, `cons` | Tags. The words to pick from, and their pictures, are in `js/tags.js`. |
+| `pros`, `cons` | Tags. The words to pick from, and their pictures, are in `js/tags.js`. Every run should have at least one of each. |
 | `done` | `true` once you've run it |
 | `alert` | A yellow heads-up, such as a closed path. Delete the line when it's over. |
 | `check` | What to look at when checking the route |
 | `points` | A rough route, not matched to trails yet |
-| `line`, `kinds`, `miles`, `natureness`, `onTrail`, `inGreen`, `trees`, `highway`, `paved`, `lights` | The matched route and its numbers. The site writes these. |
+| `line`, `kinds`, `levels`, `miles`, `natureness`, `onTrail`, `inGreen`, `trees`, `highway`, `paved`, `lights` | The matched route and its numbers. The site writes these. |
 
 ## Where the numbers come from
 
@@ -82,6 +95,8 @@ To remove a run, delete its file and take its name out of `runs/index.json`.
 
 OpenStreetMap doesn't have every tree, so tree cover is on the low side. The weights are at the top of `js/nature.js`.
 
+**Colors** use the same information. The rules are in `levelOf` in `js/nature.js`. While someone draws a route, the colors are a first guess from the map tiles.
+
 **Run time** has two parts:
 
 - Pace. The pace at the bottom of the list is for 3 miles, and longer runs are slower. At 9:30 for 3 miles, 6 miles is 9:54 and 13 miles is 10:22.
@@ -89,7 +104,11 @@ OpenStreetMap doesn't have every tree, so tree cover is on the low side. The wei
 
 **Travel time** comes from the MBTA's usual schedule: walking, waiting and riding. The trip shown isn't always the quickest. One that comes often is worth a few extra minutes, because missing it doesn't matter, and so is a cheaper one. It doesn't know about delays or late nights, so check live directions before you go. The schedule in `data/transit.json` was collected in December 2026 and needs a refresh when service changes. The weights are at the top of `js/transit.js`.
 
-**Neighborhoods** (a trial) are circles around each name on the map, not real borders.
+**Loops** start and finish at the spot that's easiest to get to from home, so the start moves when home does. **Flip** runs a loop the other way around.
+
+**Neighborhoods** are circles around each name on the map, not real borders.
+
+**Transit lines** on the map are in `data/metro.json`, collected from the MBTA in December 2026.
 
 A home that someone picks on the map stays in their own browser. This repository is public, so don't put a home address in a run's file.
 

@@ -136,15 +136,33 @@ function steady(values, lengths, shortest) {
   return out;
 }
 
+// The color of a stretch on the map: 1 green, 2 yellow, 3 orange, 4 red.
+//   green   a trail, away from highways
+//   yellow  a small street, or a trail that a park shields from a highway
+//   orange  a main road, or a trail right next to a highway
+//   red     a big road without trees, or any street next to or under a highway
+// `beside` means there's a park or water within a few steps, even if the
+// street itself isn't in one.
+function levelOf({ trail, ground, beside, trees, highway, paved, score }) {
+  const loud = highway > 0.75, leafy = trees >= 0.4 || beside;
+  if (trail) return !loud ? 1 : score >= 62 ? 2 : 3;
+  if (ground === "local") return loud ? (leafy ? 3 : 4) : paved === 1 && !leafy ? 3 : 2;
+  if (loud && !leafy) return 4;
+  if (ground === "tertiary") return trees >= 0.4 && !loud ? 2 : 3;
+  if (ground === "secondary") return paved === 1 && !leafy ? 4 : 3;
+  return leafy ? 3 : 4;
+}
+
 // The run's length, scores and drawable line. `kinds` has one digit per stretch:
-// 0 street, 1 street in green space, 2 trail, 3 trail in green space.
+// 0 street, 1 street in green space, 2 trail, 3 trail in green space. `levels`
+// has its color, from 1 to 4.
 export function measure(graph, steps, around) {
   const lengths = steps.map((s) => s[2]), points = [graph.nodes[steps[0][0]], ...steps.map((s) => graph.nodes[s[1]])];
   const middle = steps.map((s, i) => [(points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2]);
   const trails = steady(steps.map((s) => s[3].trail), lengths, 30);
   const greens = steady(middle.map((p, i) => around.green(p, trails[i])), lengths, 40);
   const total = lengths.reduce((a, b) => a + b, 0), sum = { score: 0, trail: 0, green: 0, trees: 0, highway: 0, paved: 0 };
-  middle.forEach((p, i) => {
+  const colors = middle.map((p, i) => {
     const trail = trails[i], green = greens[i], trees = around.trees(p, trail, green), noise = around.noise(p), paved = around.paved(p);
     const ground = trail ? "trail" : steps[i][3].street || around.street(p);
     // On a street, the ground score already covers that street's own traffic.
@@ -152,20 +170,22 @@ export function measure(graph, steps, around) {
     const add = (key, value) => { sum[key] += value * lengths[i]; };
     add("score", Math.max(0, Math.min(100, score)));
     add("trail", trail); add("green", green); add("trees", trees); add("highway", noise.highway > 0.3); add("paved", paved > 0);
+    return levelOf({ trail, ground, beside: green || around.green(p, true), trees, highway: noise.highway, paved, score });
   });
+  const levels = steady(colors, lengths, 50);
   // Each junction counts once, however many signals it has.
   let lights = 0, far = Infinity;
   points.forEach((p, i) => {
     if (i) far += lengths[i - 1];
     if (around.signal(p)) { if (far > 40) lights++; far = 0; }
   });
-  const slim = thin(points, trails.map((t, i) => (t ? 2 : 0) + (greens[i] ? 1 : 0)), 4);
+  const slim = thin(points, trails.map((t, i) => (t ? 20 : 0) + (greens[i] ? 10 : 0) + levels[i]), 4);
   const share = (key) => Math.round((100 * sum[key]) / total);
   return {
     miles: Math.round((total / 1609.344) * 100) / 100,
     natureness: Math.round(sum.score / total),
     onTrail: share("trail"), inGreen: share("green"), trees: share("trees"), highway: share("highway"), paved: share("paved"), lights,
-    line: slim.line, kinds: slim.kinds,
+    line: slim.line, kinds: slim.kinds.map((k) => Math.floor(k / 10)), levels: slim.kinds.map((k) => k % 10),
   };
 }
 

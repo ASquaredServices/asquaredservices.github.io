@@ -14,7 +14,10 @@
   "paved": 30,
   "lights": 7,
   "pros": [
-    "Midpoints",
+    "Mostly trail",
+    "Parks",
+    "Easy to follow",
+    "Shortcuts",
     "Destination",
     "Near transit"
   ],
@@ -22,6 +25,7 @@
     "Main roads"
   ],
   "notes": "More of a wide sidewalk than a trail, but still nice. It follows the Orange Line, so you can stop at any station.",
-  "line": "q|maGnbypLn@z@N?tAlCvAjB`A~@XB`BrBB`@rAhAJb@|@pA|ArA~B~D`BnBrA~BjAnABXtCxDpBlCDLMTHHL?`@v@fM~On@nBhAnBRfA\\M~DtEJJz@n@pA}AVX`AXn@t@rHvMbAt@bCbD|BxAzElFpEzC|KvE~OvDx@t@|AhCnDpBAf@lALdAj@lO|LLVlN~IrAHxFfB`Ed@p@h@fFvAfFxBjCxAv@v@VJj@yA~QrK`@h@^~Bv@v@xBjAfCn@bQpKlArAXx@L@L|ATPlAD|DX`@I^X\\_A\\T",
-  "kinds": "3*18,2*4,0*7,3,2,0*2,3*28,1*2,3*13,2*3,0*2"
+  "line": "q|maGnbypLn@z@N?tAlCvAjB`A~@XB`BrBB`@rAhAJb@|@pA|ArA~B~D`BnBrA~BjAnABXtCxDpBlCDLMTHHL?NZPZ`GrHdEjFn@nBhAnBRfA\\M~DtEJJRNf@^pA}AVX`AXn@t@rHvMbAt@bCbD|BxAzElFpEzC|KvE~OvDx@t@|AhCnDpBAf@lALdAj@lO|LLVlN~IrAHxFfB`Ed@p@h@fFvAfFxBjCxAv@v@VJj@yA~QrK`@h@^~Bv@v@xBjAfCn@bQpKlArAXx@L@L|ATPlAD|DX`@I^X\\_A\\T",
+  "kinds": "3*18,2*4,0*9,3,2,0*3,3*28,1*2,3*13,2*3,0*2",
+  "levels": "1*24,3*2,2*5,1*3,3*2,1*48"
 }

@@ -79,10 +79,22 @@ function runnable(tags) {
   return { trail: false, cost: type === "service" ? 1.3 : 1.2 };
 }
 
+// A graph is a list of `nodes`, the `edges` leaving each one, and a grid of
+// `cells` to look nodes up by place.
+export function addNode(graph, p) { graph.edges.push([]); return graph.nodes.push(p) - 1; }
+
+export function indexNodes({ nodes, cells }, from = 0) {
+  for (let i = from; i < nodes.length; i++) {
+    const key = Math.floor(nodes[i][0] * 1000) + "," + Math.floor(nodes[i][1] * 1000);
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(i);
+  }
+}
+
 export function buildGraph(ways) {
-  const nodes = [], ids = new Map(), edges = [];
+  const graph = { nodes: [], edges: [], cells: new Map() }, { nodes, edges } = graph, ids = new Map();
   const add = (key, p) => {
-    if (!ids.has(key)) { ids.set(key, nodes.length); nodes.push(p); edges.push([]); }
+    if (!ids.has(key)) ids.set(key, addNode(graph, p));
     return ids.get(key);
   };
   for (const way of ways) {
@@ -110,16 +122,11 @@ export function buildGraph(ways) {
       from = to; fromPoint = point;
     });
   }
-  const cells = new Map();
-  nodes.forEach((p, i) => {
-    const key = Math.floor(p[0] * 1000) + "," + Math.floor(p[1] * 1000);
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
-  });
-  return { nodes, edges, cells };
+  indexNodes(graph);
+  return graph;
 }
 
-function nearest(graph, point, radius, count) {
+export function nearest(graph, point, radius, count) {
   const found = [], reach = Math.ceil(radius / 80);
   const row = Math.floor(point[0] * 1000), column = Math.floor(point[1] * 1000);
   for (let y = row - reach; y <= row + reach; y++) {

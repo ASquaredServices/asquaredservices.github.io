@@ -16,14 +16,17 @@
   "pros": [
     "Waterfront",
     "In nature",
+    "Mostly trail",
     "Near transit"
   ],
   "cons": [
     "Main roads",
-    "No midpoints",
+    "Near highway",
+    "No shortcuts",
     "No destination"
   ],
   "notes": "A river loop from Harvard Square to Arsenal Street. Once you start, you're in for the whole five miles.",
-  "line": "g_saGjqaqLtBpBTt@r@ArIzGM^vAdAHZ\\Ub@`@q@pBoChDkErCsDdEsB`D{BxEs@tBi@bDS~Fb@xFj@xBr@tAjCjDlA~@Qh@QxA`@`BhGWLLh@DB]Ly@bJz@`CdArB`CvDtHlGxInAdDZjCEbC{@`GQxCL~CZ`BJGt@nBrChEdKxKl@J\\YLa@\\_HeDoFeA_Ci@B_@yDgEcEY}@@y@lBoARg@A_@m@sBPwDSwAcAyD_A_BUmAeAYOYk@]Uk@w@m@wAoCo@Wc@{@u@wBy@{DaAgHqAkDeBsBmBgAuBa@cBB}A^yAz@eChDwAfA{ANk@[g@{@s@qCSaBMkCPaFl@gCnAsCzAkBlBgApCc@vDKp@YbA}@h@}@^eAhBqHB_@IW{EaECJc@a@]TI[wAeAL_@sI{Gs@@Uu@uBqB",
-  "kinds": "0,3*2,0,3*22,0*4,1*14,3*63,1,3*6,0,3*2,0"
+  "line": "g_saGjqaqLtBpBTt@r@Al@d@dHtFM^vAdAHZ\\Ub@`@q@pBoChDkErCsDdEsB`D{BxEs@tBi@bDS~Fb@xFj@xBr@tAdAtAdAtAlA~@Qh@QxA`@`BhGWLLh@DB]Ly@bJz@`CdArB`CvDtHlGxInAdDZjCEbC{@`GQxCL~CZ`BJGt@nBrChEdKxKl@J\\YLa@\\_HeDoFeA_Ci@B_@yDgEcEY}@@y@lBoARg@A_@m@sBPwDSwAcAyD_A_BUmAeAYOYk@]Uk@w@m@wAoCo@Wc@{@u@wBy@{DaAgHqAkDeBsBmBgAuBa@cBB}A^yAz@eChDwAfA{ANk@[g@{@s@qCE_@MaAMkCPaFb@kBH[nAsCzAkBlBgApCc@vDKp@YbA}@h@}@^eAhBqHB_@IW{EaECJc@a@]TI[wAeAL_@yAkAyFoEs@@Uu@uBqB",
+  "kinds": "0,3*2,0*2,3*23,0*4,1*14,3*65,1,3*6,0*2,3*2,0",
+  "levels": "3*4,4,1*3,2*13,3*2,2*4,3*19,1*48,2*4,3*17,1*4,4*4"
 }

@@ -25,7 +25,7 @@ export const DAYS = ["weekday", "saturday", "sunday"];
 export class Transit {
   constructor(data) {
     this.stops = data.stops; // [name, lat, lon]
-    this.lines = data.lines; // { name, color, every: [weekday, sat, sun], stops, at }
+    this.lines = data.lines; // { name, badge, color, every: [weekday, sat, sun], stops, at }
     this.made = data.made;
     this.serving = this.stops.map(() => []);
     this.lines.forEach((line, l) => line.stops.forEach((s, i) => this.serving[s].push([l, i])));
@@ -74,15 +74,23 @@ export class Transit {
     return { place, cost, minutes, how };
   }
 
-  // The trip from the place given to reach() to `to`.
-  trip(reached, to) {
+  // The stops within a walk of any part of a path.
+  near(path) {
+    const lats = path.map((p) => p[0]), lons = path.map((p) => p[1]), y = FURTHEST_WALK / 110574, x = y * 1.4;
+    const [south, north, west, east] = [Math.min(...lats) - y, Math.max(...lats) + y, Math.min(...lons) - x, Math.max(...lons) + x];
+    return this.stops.flatMap(([, lat, lon], i) => (lat > south && lat < north && lon > west && lon < east ? [i] : []));
+  }
+
+  // The trip from the place given to reach() to `to`. `among` is the stops to
+  // look at, if it's known that no others are close.
+  trip(reached, to, among = this.stops.keys()) {
     const direct = meters(reached.place, to) / WALK;
     let best = direct <= 35 ? effort(direct) : Infinity, last = -1;
-    this.stops.forEach((s, i) => {
-      const walk = meters(to, [s[1], s[2]]) / WALK;
+    for (const i of among) {
+      const walk = meters(to, [this.stops[i][1], this.stops[i][2]]) / WALK;
       if (walk <= FURTHEST_WALK / WALK && reached.cost[i] + effort(walk) < best - 0.5) { best = reached.cost[i] + effort(walk); last = i; }
-    });
-    if (last < 0) return isFinite(best) ? { minutes: direct, legs: direct > 1.5 ? [{ walk: direct, to: null }] : [] } : null;
+    }
+    if (last < 0) return isFinite(best) ? { minutes: direct, cost: best, legs: direct > 1.5 ? [{ walk: direct, to: null }] : [] } : null;
     const final = meters(to, [this.stops[last][1], this.stops[last][2]]) / WALK, legs = [{ walk: final, to: null }];
     let at = last;
     for (; reached.how[at]; at = reached.how[at].from) {
@@ -90,11 +98,11 @@ export class Transit {
       if (step.line === undefined) legs.push({ walk: step.walk, to: this.stops[at][0] });
       else {
         const line = this.lines[step.line];
-        legs.push({ line: line.name, color: line.color, every: line.every, ride: step.ride, wait: step.wait, from: this.stops[step.from][0], to: this.stops[at][0] });
+        legs.push({ line: line.name, badge: line.badge, color: line.color, every: line.every, ride: step.ride, wait: step.wait, from: this.stops[step.from][0], to: this.stops[at][0] });
       }
     }
     legs.push({ walk: reached.minutes[at], to: this.stops[at][0] });
-    return { minutes: reached.minutes[last] + final, legs: legs.reverse().filter((l) => l.line || l.walk > 1.5) };
+    return { minutes: reached.minutes[last] + final, cost: best, legs: legs.reverse().filter((l) => l.line || l.walk > 1.5) };
   }
 }
 

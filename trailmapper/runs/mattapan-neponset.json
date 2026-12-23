@@ -15,9 +15,10 @@
   "lights": 2,
   "pros": [
     "In nature",
-    "Vintage trolley",
+    "Mostly trail",
     "Near transit",
-    "Extendable",
+    "Few stoplights",
+    "Easy to extend",
     "Destination"
   ],
   "cons": [
@@ -25,7 +26,8 @@
     "City streets",
     "Near highway"
   ],
-  "notes": "Ride the old trolley out, then follow the Neponset River to Quincy. The stretch by the highway is the weak spot.",
-  "line": "_l~`Grl|pL}AwBiBuBSPmFyKJOGMT[Oo@Hc@QqADeC`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBmAwK?sB}AiXI_UMgD_@oCoAqFcAcCmHcMgFyHwCkHuNgVwCeJ}DcQaBoEyEkIkCqDk@i@cD}AaAqAuByKsAsAAcBa@i@T[gCqELQaAoD[j@Q[i@EcC|EK^DJlB{D|BgF~E}III^a@Yf@Vg@Wd@BYZSLt@\\Vh@[vGiKz@a@N}@TI@_@tJmOnJgN~ArCf@o@CGfDmD",
-  "kinds": "0,2,0*3,1,3*44,1*2,0*3,2,3*9,1*3,0*11"
+  "notes": "Follow the Neponset River from Mattapan to Quincy. The stretch by the highway is the weak spot.",
+  "line": "_l~`Grl|pL}AwBiBuBSP_BcDmCuFJOGMT[Oo@Hc@QqADeC`AeHlAqLdBb@XgBjA{CHqBiDwTc@aBIsCw@mBmAwK?sB}AiXI_UMgD_@oCoAqFcAcCmHcMgFyHwCkHuNgVwCeJ}DcQaBoEyEkIkCqDk@i@cD}AaAqAQ_AcByIsAsAAaA?a@a@i@T[gCqELQaAoD[j@Q[UASCcC|EK^DJlB{D|BgF~E}III^a@Yf@Vg@Wd@BYZSLt@\\Vh@[vGiKz@a@N}@TI@_@tEkH~CaF`GuIlBqC~ArCf@o@CGfDmD",
+  "kinds": "0,2,0*4,1,3*46,1*3,0*3,2,3*9,1*3,0*13",
+  "levels": "2,1*3,3*3,1*36,3*3,1*9,2*4,1*13,4,3*5,4*2,3*2,2*3"
 }

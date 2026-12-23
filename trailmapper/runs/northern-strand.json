@@ -15,13 +15,17 @@
   "lights": 5,
   "pros": [
     "Mostly trail",
+    "Easy to follow",
     "Near transit"
   ],
   "cons": [
-    "No midpoints",
+    "Parking lots",
+    "Little shade",
+    "No shortcuts",
     "No destination"
   ],
   "notes": "Through Everett to Malden on a trail that's fully separate from the road.",
-  "line": "{auaGb{xpLJSc@eBk@g@BUkAk@k@@?KgHeDkFwBaEwB}BkAiFuCmM_JgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzAqOtMc@LcSpPwElDwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDUpB",
-  "kinds": "0*7,2,0,1,0,1,0*3,2*4,3*13,2*8,3*9,2*2,3*7,2,3,0*3,1,0*4"
+  "line": "{auaGb{xpLJSc@eBk@g@BUkAk@k@@?KgHeDkFwBaEwB}BkAiFuCiCiBcIuFgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzAqOtMc@LcSpPwElDwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDUpB",
+  "kinds": "0*7,2,0,1,0,1,0*4,2*4,3*13,2*8,3*9,2*2,3*7,2,3,0*3,1,0*4",
+  "levels": "4*7,1*2,3,4,3*2,4*3,1*45,3*6,4*2"
 }
