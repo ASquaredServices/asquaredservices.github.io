@@ -4,7 +4,8 @@ import { CONFIG } from "../config.js";
 import { h, fill, icon, slugify } from "./util.js";
 import { Busy, meters, load, simplify, encodeLine, packKinds } from "./osm.js";
 import { Network, REACH } from "./paths.js";
-import { saveLocal, localEdits } from "./app.js";
+import { settle, steady, SHORTEST } from "./nature.js";
+import { saveLocal, localEdits, sidePadding } from "./app.js";
 import { ICONS } from "./icons.js";
 import { PROS, CONS } from "./tags.js";
 
@@ -48,6 +49,18 @@ export class Route {
   copy() { return new Route(this.points.map((p) => ({ ...p })), [...this.legs]); }
 
   parts() { return this.legs.map((leg, i) => leg || { path: [this.points[i].at, this.points[i + 1].at] }); }
+
+  // The parts as they're drawn: a color carries on past the points between
+  // legs, instead of changing for just a few steps.
+  drawn() {
+    const out = [];
+    for (const part of this.parts()) {
+      const last = out[out.length - 1];
+      if (part.levels && last?.levels) out[out.length - 1] = { path: [...last.path, ...part.path.slice(1)], kinds: [...last.kinds, ...part.kinds], levels: [...last.levels, ...part.levels] };
+      else out.push(part);
+    }
+    return out.map((p) => (p.levels ? { ...p, levels: steady(p.levels, gaps(p.path), SHORTEST) } : p));
+  }
 
   path() { return this.parts().flatMap((p, i) => (i ? p.path.slice(1) : p.path)); }
 
@@ -218,7 +231,8 @@ export class Route {
 
 function legOf(net, steps) {
   const ground = steps.map((s) => net.ground(s));
-  return { path: [net.graph.nodes[steps[0][0]], ...steps.map((s) => net.graph.nodes[s[1]])], kinds: ground.map((g) => (g.trail ? 2 : 0)), levels: ground.map((g) => g.level) };
+  const levels = settle(ground.map((g) => g.level), steps.map((s) => s[2]), ground.map((g) => (g.trail ? "trail" : "street")));
+  return { path: [net.graph.nodes[steps[0][0]], ...steps.map((s) => net.graph.nodes[s[1]])], kinds: ground.map((g) => (g.trail ? 2 : 0)), levels };
 }
 
 // Makes a leg start or end exactly at `at`, where the next leg takes over. When
@@ -231,6 +245,8 @@ function meet(leg, at, end) {
   if (end) { path.push(at); kinds.push(kinds[kinds.length - 1]); levels.push(levels[levels.length - 1]); }
   else { path.unshift(at); kinds.unshift(kinds[0]); levels.unshift(levels[0]); }
 }
+
+const gaps = (path) => path.slice(1).map((p, i) => meters(path[i], p));
 
 const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
@@ -372,7 +388,7 @@ export function openEditor({ card, map, run, taken, done }) {
       dot.addEventListener("click", (e) => e.stopPropagation());
       return map.pin(p.at, dot, (to) => change((r) => r.move(i, to)), (to) => preview((r) => r.move(i, to)));
     });
-    map.draft(scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.parts());
+    map.draft(scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.drawn());
   }
 
   // Shows where the route would go while a point is still being dragged.
@@ -384,7 +400,7 @@ export function openEditor({ card, map, run, taken, done }) {
       if (closed || !latest) return;
       latest(bent);
       try { if (!bent.solve(network)) for (const line of bent.missing()) network.cover(line).catch(() => {}); } catch { /* shown when it's dropped */ }
-      map.draft(bent.parts());
+      map.draft(bent.drawn());
     });
     next = edit;
   }
@@ -428,7 +444,7 @@ export function openEditor({ card, map, run, taken, done }) {
     const name = doc.querySelector("trk > name, rte > name, metadata > name")?.textContent.trim();
     if (name && !form.elements.name.value) form.elements.name.value = name;
     change((r) => Object.assign(r, Route.along(line, { fit: RECORDED })));
-    map.fit(line, padding());
+    map.fit(line, sidePadding());
   }
 
   function save(event) {
@@ -450,7 +466,7 @@ export function openEditor({ card, map, run, taken, done }) {
     if (untouched && !scores) kept = { ...measured(run), line: run.line, kinds: run.kinds, levels: run.levels, status: run.confirmed ? "confirmed" : "check", check: run.confirmed ? undefined : run.check };
     else if (scores) kept = { ...measured(scores), ...drawn(scores), status: "confirmed" };
     else if (route.found) {
-      const parts = route.parts(), kinds = parts.flatMap((p) => p.kinds), levels = parts.flatMap((p) => p.levels || p.kinds.map((k) => (k > 1 ? 1 : 3))), path = route.path();
+      const parts = route.drawn(), kinds = parts.flatMap((p) => p.kinds), levels = parts.flatMap((p) => p.levels || p.kinds.map((k) => (k > 1 ? 1 : 2))), path = route.path();
       const trail = path.slice(1).reduce((sum, p, i) => sum + (kinds[i] > 1 ? meters(path[i], p) : 0), 0) / 1609.344;
       kept = { miles: Math.round(length(path) * 100) / 100, onTrail: Math.round((100 * trail) / length(path)), ...drawn({ line: path, kinds, levels }), status: "confirmed" };
     } else kept = { points: route.points.length > 1 ? route.points.map((p) => p.at.map((v) => Math.round(v * 1e5) / 1e5)) : undefined, status: "check" };
@@ -469,8 +485,7 @@ export function openEditor({ card, map, run, taken, done }) {
     done(slug);
   }
 
-  const padding = () => (innerWidth > 760 ? { top: 60, bottom: 60, left: 60, right: 450 } : { top: 100, bottom: Math.round(innerHeight * 0.58), left: 44, right: 44 });
-  if (run?.path) map.fit(run.path, padding());
+  if (run?.path) map.fit(run.path, sidePadding());
   map.pick(add);
   letGo = map.pull({ drag: (from, to) => preview((r) => r.pull(from, to)), drop: (from, to) => change((r) => r.pull(from, to)) });
   settle();

@@ -7,7 +7,7 @@
   "status": "check",
   "check": "Look at the corner by Concord Avenue, where it cuts through the golf course parking lot.",
   "miles": 4.15,
-  "natureness": 69,
+  "natureness": 81,
   "onTrail": 84,
   "inGreen": 80,
   "trees": 48,
@@ -27,7 +27,7 @@
     "No destination"
   ],
   "notes": "A lap of Fresh Pond from Alewife. Mostly green, with some main roads on the way there and back.",
-  "line": "qowaGfveqLuAf@a@b@hAhIMHFfCl@p@RnBh@lMKt|@H|KXG`KwBt@]TGdASBNhMsCLEFcAj@\\p@G~ALhGyEv@NfB|@rClCfC^|DVjBGjEwBp@mBrAuAlAmBnCiAd@gAz@o@t@\\Vy@GmA_@UgATT{@IyDJ_B|@{D~@oBnCYr@c@Zg@P}@@aHJuACy@kAaCwFcIwBRc@~AP`Ck@hAy@V}@r@_Ak@KsATqBf@_Bd@a@gA}AaAqB}AiBGgCUw@gFcEcB_@wDNq@\\s@jAQSMTo@q@kB~Cu@^sAAu@UcG}EaD}AuCq@oLeCUDUDgJB]B?rAAPQF",
-  "kinds": "3*2,1*2,3*5,2,0*12,1,3*58,2*5,3*4,2*4",
-  "levels": "2*2,3*2,1*7,4*3,3*8,2,1*54,3*11,2*6"
+  "line": "qowaGfveqLuAf@a@b@hAhIMHFfCl@p@RnBh@lMKt|@H|KzK_Ct@]TGdASBNhMsCLEFcAj@\\p@G~ALhGyEv@NfB|@rClCfC^|DVjBGjEwBp@mBrAuAlAmBnCiAd@gAz@o@t@\\Vy@GmA_@UgATT{@IyDJ_B|@{D~@oBnCYr@c@Zg@P}@@aHJuACy@kAaCwFcIwBRc@~AP`Ck@hAy@V}@r@_Ak@KsATqBf@_Bd@a@gA}AaAqB}AiBGgCUw@gFcEcB_@wDNq@\\s@jAQSMTo@q@kB~Cu@^sAAu@UcG}EaD}AuCq@yJuBu@Ok@JgJB]B?rAAPQF",
+  "kinds": "3*2,1*2,3*5,2,0*11,1,3*58,2*5,3*4,2*4",
+  "levels": "1*2,2*2,1*6,3*6,2*6,1*55,3*9,2*7"
 }

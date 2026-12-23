@@ -4,7 +4,7 @@
 // Used by the "Add a run" and "Fix the route" tools. Data comes from the
 // public Overpass API, so it only runs when someone asks for it.
 
-import { measure, streetSize, surroundings, surroundingsQuery } from "./nature.js";
+import { measure, streetOf, surroundings, surroundingsQuery } from "./nature.js";
 
 const ENDPOINT = "https://overpass-api.de/api/interpreter";
 
@@ -64,7 +64,7 @@ const CLOSED = new Set(["motorway", "motorway_link", "trunk_link", "construction
 // longer it should feel to the route finder than a trail does.
 export function wayKind(tags) {
   const kind = runnable(tags);
-  return kind && { ...kind, street: kind.trail ? null : streetSize(tags) };
+  return kind && { ...kind, street: kind.trail || tags.footway ? null : streetOf(tags), bridge: !!tags.bridge && tags.bridge !== "no" };
 }
 
 function runnable(tags) {
@@ -147,10 +147,13 @@ export function nearest(graph, point, radius, count) {
   return picked;
 }
 
-// Distance from a point to a line, using the line's own grid index.
+// Distance from a point to a set of lines, using a grid. Its `along` finds the
+// line that a stretch from `a` to `b` most likely belongs to, by how close it is
+// and whether it runs the same way. Its `past` leaves out lines that only end
+// near the point, so a street isn't taken to be under the bridge it leads to.
 export function lineIndex(lines) {
   const cells = new Map(), size = 500;
-  for (const line of lines) {
+  lines.forEach((line, n) => {
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i];
       if (!a || !b) continue;
@@ -160,26 +163,42 @@ export function lineIndex(lines) {
         if (seen.has(key)) continue;
         seen.add(key);
         if (!cells.has(key)) cells.set(key, []);
-        cells.get(key).push([a, b]);
+        cells.get(key).push([a, b, n, i === 1, i === line.length - 1]);
       }
     }
-  }
-  return (p) => {
+  });
+  // Calls `found` with the distance, direction and number of every line nearby,
+  // and whether its closest spot is one of its ends.
+  const search = (p, found) => {
     const kx = 111320 * Math.cos(p[0] * RAD), ky = 110574;
     const row = Math.floor(p[0] * size), column = Math.floor(p[1] * size);
-    let best = Infinity;
     for (let y = row - 1; y <= row + 1; y++) {
       for (let x = column - 1; x <= column + 1; x++) {
-        for (const [a, b] of cells.get(y + "," + x) || []) {
+        for (const [a, b, n, first, last] of cells.get(y + "," + x) || []) {
           const ax = (a[1] - p[1]) * kx, ay = (a[0] - p[0]) * ky;
           const dx = (b[1] - a[1]) * kx, dy = (b[0] - a[0]) * ky;
           const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
-          best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+          found(Math.hypot(ax + t * dx, ay + t * dy), dx, dy, n, (first && t === 0) || (last && t === 1));
         }
       }
     }
-    return best;
   };
+  const distance = (p) => { let best = Infinity; search(p, (away) => { if (away < best) best = away; }); return best; };
+  distance.along = (a, b, far) => {
+    const ex = (b[1] - a[1]) * Math.cos(a[0] * RAD), ey = b[0] - a[0], e = Math.hypot(ex, ey) || 1;
+    let best = Infinity, which = null;
+    search([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], (away, dx, dy, n) => {
+      const off = away - 15 * Math.abs((dx * ex + dy * ey) / e / (Math.hypot(dx, dy) || 1));
+      if (away < far && off < best) { best = off; which = n; }
+    });
+    return which;
+  };
+  distance.past = (p) => {
+    const lines = new Map();
+    search(p, (away, dx, dy, n, end) => { if (away < (lines.get(n)?.[0] ?? Infinity)) lines.set(n, [away, end]); });
+    return Math.min(Infinity, ...[...lines.values()].map(([away, end]) => (end ? Infinity : away)));
+  };
+  return distance;
 }
 
 function shortest(graph, start, goals, limit, weigh, fussy) {
@@ -248,7 +267,7 @@ function turnsBack(a, b, c) {
   return dot < -0.8 * Math.sqrt(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 * k) * ((c[0] - b[0]) ** 2 + (c[1] - b[1]) ** 2 * k));
 }
 
-const GAP = { trail: false, street: "local", cost: 1 };
+const GAP = { trail: false, gap: true, street: { size: "local", wide: false, name: "", bridge: false }, cost: 1 };
 
 // Finds the most likely real route along `line`. `gap` is how often the route
 // has to come back to the line, `reach` is how far off the line may be, and a

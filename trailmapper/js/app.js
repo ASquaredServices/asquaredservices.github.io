@@ -399,9 +399,9 @@ const tags = (items, pictures, className, label) => (items?.length ? h("ul", { c
 // The route colors, best first.
 const LEVELS = [
   ["Natural", "Trails and paths"],
-  ["Quiet", "Small streets, or a trail with a highway not far off"],
+  ["Quiet", "Small streets, bridges over water, or a trail with a highway not far off"],
   ["Busy", "Main roads, or a trail right next to a highway"],
-  ["Harsh", "Big roads with no trees, park or water beside them, or streets next to or under a highway"],
+  ["Harsh", "Only the worst: bare wide roads through pavement or industry, or main roads under a highway"],
 ];
 
 // How much of a run is in each color, from 0 to 1.
@@ -481,7 +481,7 @@ function confirm(run) {
 
 // ------------------------------------------------------------- Actions
 
-const sidePadding = () => (innerWidth > 760
+export const sidePadding = () => (innerWidth > 760
   ? { top: 60, bottom: 60, left: state.open && (innerWidth > 1080 || !(state.chosen || state.editing)) ? 430 : 60, right: state.chosen || state.editing ? 440 : 60 }
   : { top: 100, bottom: Math.round(innerHeight * 0.58), left: 44, right: 44 });
 

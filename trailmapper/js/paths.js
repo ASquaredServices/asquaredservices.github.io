@@ -96,9 +96,11 @@ export function tileKind(tags) {
   if ((tags.access === "no" || tags.access === "private" || tags.access === false) && !invited) return null;
   if (tags.foot === "no" || tags.ramp === 1 || tags.indoor === 1) return null;
   if (type === "track" || (type === "path" && TRAILS.has(sub))) return { trail: true, level: 1, cost: sub === "steps" ? 1.5 : sub === "footway" ? 1.05 : 1, walk: sub === "footway" };
+  // Bridges here mostly cross water, which makes a main road nicer.
+  const main = tags.brunnel === "bridge" ? 2 : 3;
   if (type === "minor" || type === "tertiary" || type === "service") return { trail: false, level: 2, cost: type === "service" ? 1.3 : 1.2 };
-  if (type === "secondary") return { trail: false, level: 3, cost: 1.25 };
-  if (type === "primary" || type === "trunk") return { trail: false, level: 3, cost: type === "trunk" ? 2 : 1.5 };
+  if (type === "secondary") return { trail: false, level: main, cost: 1.25 };
+  if (type === "primary" || type === "trunk") return { trail: false, level: main, cost: type === "trunk" ? 2 : 1.5 };
   return null;
 }
 
@@ -258,7 +260,7 @@ export class Network {
   // What a step of a route runs on. Tiles don't say which footways are
   // sidewalks, so one right beside a street counts as part of the street.
   ground([from, to, , kind]) {
-    if (!kind.walk) return kind.street === "local" ? { trail: false, level: 2 } : kind;
+    if (!kind.walk) return kind.gap ? { trail: false, level: 2 } : kind;
     const a = this.graph.nodes[from], b = this.graph.nodes[to], middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     for (const [n] of nearest(this.graph, middle, 16, 12)) {
       const street = this.graph.edges[n].find((e) => !e[2].trail);

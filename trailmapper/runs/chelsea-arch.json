@@ -6,7 +6,7 @@
   "done": true,
   "status": "check",
   "miles": 2.61,
-  "natureness": 34,
+  "natureness": 51,
   "onTrail": 46,
   "inGreen": 46,
   "trees": 16,
@@ -27,7 +27,7 @@
     "Many stoplights"
   ],
   "notes": "A decent short run, but the street sections aren't pleasant.",
-  "line": "yrwaGtdrpLQKEUXaCf@E?m@r@O~GyAXG@k@vD}DqC_GcFmKbCsBxBcCGCPIBi@_CyEMa@n@cFb@g@Ug@TgBz@uDpBuEhC}DhBmBrDiCvJaFFi@pEsBLi@Z[pB`@Hk@bBu@z@g@GYZQHXvEeCEMjBYlADRD|@TnBz@xAfAjQbTHQ\\Bt@_Bj@k@Ae@NYl@kAlARZt@jClCJ`@a@hABn@hAdApBvCjAdBjDjDlDjE",
-  "kinds": "2*3,0*15,2*5,3*11,0*2,1*7,0*13,3*11",
-  "levels": "1*6,4,2*3,3,4*6,2,1*16,3*11,4*10,3*9,2*3"
+  "line": "yrwaGtdrpLQKEUXaCf@E?m@lJqB@k@vD}DuJmSbCsBxBcCGCPIBi@_CyEMa@n@cFb@g@Ug@TgBz@uDpBuEhC}DhBmBrDiCvJaFFi@pEsBLi@Z[pB`@Hk@bBu@z@g@GYZQHXvEeCEMjBYr@BX@pAZnBz@xAfAjQbTHQ\\Bt@_Bj@k@Ae@|@eBlARZt@jClCJ`@a@hABn@hAdA|D|FjDjDlDjE",
+  "kinds": "2*3,0*12,2*5,3*11,0*2,1*7,0*12,3*10",
+  "levels": "1*3,3*3,2*2,3*6,2,1*16,2*10,4*11,3*10"
 }

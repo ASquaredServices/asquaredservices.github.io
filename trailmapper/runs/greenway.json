@@ -6,7 +6,7 @@
   "done": true,
   "status": "check",
   "miles": 2.97,
-  "natureness": 57,
+  "natureness": 76,
   "onTrail": 72,
   "inGreen": 74,
   "trees": 42,
@@ -28,7 +28,7 @@
     "Many stoplights"
   ],
   "notes": "Park to park through the middle of downtown. The street section is pedestrians only.",
-  "line": "odnaGjf{pLyAkI_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_LH_@RaA?w@Xg@d@y@NcAi@uCgAcCd@c@aD_IaBgBm@a@WOUeAi@w@{@a@yBYGa@UMy@Am@J{ATiArAFn@e@NCNoCh@CIsAP?IgANBNQJy@LsAr@cAfA}@lBaDvI{AnELb@Sn@BPJAbArB",
-  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*6,3*5,1,3*18,1,3*8,0,1,0*5",
-  "levels": "3*3,1*24,3*2,1*5,3*9,1*2,3*5,2*4,1*15,3*8"
+  "line": "odnaGjf{pLyAkI_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@Xg@d@y@NcAi@uCgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYGa@UMy@AWDqBZiArAFn@e@NCNoCh@CIsAP?IgANBNQJy@LsAr@cAfAOZm@pAaDvI{AnELb@Sn@BPJAbArB",
+  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*5,3*5,1,3*17,1,3*9,0,1,0*5",
+  "levels": "3*3,1*24,3*2,1*2,3*11,2*10,1*16,3*8"
 }

@@ -6,7 +6,7 @@
   "done": true,
   "status": "check",
   "miles": 3.82,
-  "natureness": 79,
+  "natureness": 89,
   "onTrail": 74,
   "inGreen": 77,
   "trees": 77,
@@ -27,7 +27,7 @@
     "No shortcuts"
   ],
   "notes": "Into the Fells from Oak Grove. All nature once you're in, with roads at the start and finish.",
-  "line": "}p_bGlaxpLyAAo@LcDn@?b@MzN}CYkBhG_CyAi@KmBD[YuJgCLd@?h@k@`CoAnAo@Z_@AoA~@H`@Mr@@t@a@Z@XUt@HHEvA]~@Q~AkAvCeGa@OdAs@|@IbAcDpCYx@Dr@bB`Az@hG`@d@Wj@FfBi@nDZlC_AzDHx@T`@GRCtC@zALhA[pBJbANXn@\\rADu@rAGj@Vj@rFnCPVN`A\\b@pB]d@Jd@IVc@n@Wp@Lb@\\Pr@Mx@V~Br@a@lAcDHuAd@kA{@kA]gAxBW`Bq@^Sx@qApBm@h@{@\\KYgCZeCbDoEbB{E|A{CQo@[QM}@@s@Sa@Ci@|@m@BgAsAy@C_A[eAIcAr@eADe@i@YcAKAWhA_CPiASM?aA`@aB_@kAZSLm@YaCFy@j@iANu@Oe@oBuAg@oBjBiG|CXJkO?a@jDq@hASdBFk@N",
-  "kinds": "0*6,3*24,1,3*55,0*5,3*33,0*7",
-  "levels": "3*2,4*2,2*2,1*24,3,1*55,2*5,1*33,2*2,4*2,3*3"
+  "line": "}p_bGlaxpLyAAsE|@M~O}CYkBhG_CyAi@KmBD[YuJgCLd@?h@k@`CoAnAo@Z_@AoA~@H`@Mr@@t@a@Z@XUt@HHEvA]~@Q~AkAvCeGa@OdAs@|@IbAcDpCYx@Dr@bB`Az@hG`@d@Wj@FfBi@nDZlC_AzDHx@T`@GRCtC@zALhA[pBJbANXn@\\rADu@rAGj@Vj@rFnCPVN`A\\b@pB]d@Jd@IVc@n@Wp@Lb@\\Pr@Mx@V~Br@a@lAcDHuAd@kA{@kA]gAxBW`Bq@^Sx@qApBm@h@{@\\KYgCZeCbDoEbB{E|A{CQo@[QM}@@s@Sa@Ci@|@m@BgAsAy@C_A[eAIcAr@eADe@i@YcAKAWhA_CPiASM?aA`@aB_@kAZSLm@YaCFy@j@iANu@Oe@oBuAg@oBjBiG|CXJmPtFeAdBFk@N",
+  "kinds": "0*4,3*24,1,3*55,0*5,3*33,0*5",
+  "levels": "3*2,2*2,1*24,2,1*55,2*5,1*33,2*2,3*3"
 }

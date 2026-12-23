@@ -7,7 +7,7 @@
   "status": "check",
   "alert": "The path through Draw Seven Park was closed for construction in December 2026.",
   "miles": 3.75,
-  "natureness": 48,
+  "natureness": 67,
   "onTrail": 64,
   "inGreen": 62,
   "trees": 19,
@@ -27,7 +27,7 @@
     "No shortcuts"
   ],
   "notes": "Along the Mystic from Sullivan Square to Tufts, with about a mile on roads.",
-  "line": "{duaGx`ypL?sCk@@MYwAYHc@SQ~@eCBa@gHeDkFwB[Qo@O]J}NnHs@~AoHhEoCh@oBfAiALgHbDMdBPzBqATmAzB_@~BM`Di@pDgErMQXg@NsDYSRO|@@j@dArBBbAIz@yBtEIbAh@~DtCdIVhFE`@SdB]f@a@tAoC`EyFdG{BdBoCWqAXq@v@_DvGsFhEeEbDSrBwB~KEfCNh@XFc@b@L~@k@h@}GhGVfBjAzIIBJj@IBdD~U|HtWkDxCa@`BkCnB{Az@IGO`@KAt@p@wA`B",
-  "kinds": "0*8,2,0,1,3*44,1,0*16,3*6,0*2",
-  "levels": "3*5,4*3,1*35,3*11,2,3*8,4*2,2*7,1*6,3*2"
+  "line": "{duaGx`ypL?sCk@@MYwAYHc@SQ~@eCBa@gHeDkFwB[Qo@O]J}NnHs@~AoHhEoCh@oBfAiALgHbDMdBPzBqATmAzB_@~BM`Di@pDgErMQXg@NsDYSRO|@@j@dArBBbAIz@yBtEIbAh@~DtCdIVhFKbAMbA]f@a@tAoC`EyFdG{BdBoCWqAXq@v@_DvGyLlJSrBeApFq@lDEfCNh@XFc@b@L~@iIrHbBbMIBJj@IBdD~U|HtWkDxCa@`BkCnB{Az@IGO`@KAt@p@wA`B",
+  "kinds": "0*8,2,0,1,3*43,1,0*15,3*6,0*2",
+  "levels": "3*8,1,3*2,1*32,3*11,4*2,3*7,2*7,1*6,2*2"
 }

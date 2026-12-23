@@ -7,9 +7,9 @@ On the map, runs are green and everything else stays neutral. Pick a run to see 
 | Color | Name | Meaning |
 | --- | --- | --- |
 | Green | Natural | A trail or path |
-| Yellow | Quiet | A small street, or a trail with a highway not far off |
+| Yellow | Quiet | A small street, a bridge over water, or a trail with a highway not far off |
 | Orange | Busy | A main road, or a trail right next to a highway |
-| Red | Harsh | A busy road with no trees, park or water beside it, or a street right next to or under a highway |
+| Red | Harsh | Only the worst: a bare, wide road through pavement or industry, or a main road under a highway |
 
 The start is a green dot and the finish is a red one. A loop has one dot, half green and half red.
 
@@ -83,19 +83,23 @@ To remove a run, delete its file and take its name out of `runs/index.json`.
 
 **Length** is measured along paths and streets in OpenStreetMap.
 
-**Natureness** scores every few meters of the route from 0 to 100, and takes the average. Each spot adds up:
+**Colors** come from what's around each few meters of the route, in two steps:
 
-| What's there | Points |
+1. A stretch starts from the kind of street it's on. Trees, parks and water beside it make it better. Highways above ground, parking lots, warehouses, shopping plazas and industry make it worse. A bridge over water counts as better than its road. Small streets stay yellow unless a highway is right there.
+2. Then each stretch gets the closest color, without changing more often than it has to. A street keeps one color until something really changes, like a highway overhead, and nothing shorter than 60 meters gets its own color.
+
+**Natureness** is the average of the colors, by distance:
+
+| Color | Points |
 | --- | --- |
-| What you run on | Trail 45, small local street 20, bigger streets 14, 8, 3 or 0 as they get wider |
-| In a park, in woods or beside water | 30 |
-| Trees | Up to 30 |
-| Highway or big road close by, above ground | Up to 25 off, fading with distance. Tunnels don't count. |
-| Big parking lot, warehouse or shopping plaza close by | Up to 10 off |
+| Green | 88 to 100 |
+| Yellow | 60 to 75 |
+| Orange | 30 to 42 |
+| Red | 0 |
 
-OpenStreetMap doesn't have every tree, so tree cover is on the low side. The weights are at the top of `js/nature.js`.
+Trees, parks and water decide where a stretch lands in its range. So 100 feet of red hardly matters on a long green trail, but a run that's mostly orange scores low.
 
-**Colors** use the same information. The rules are in `levelOf` in `js/nature.js`. While someone draws a route, the colors are a first guess from the map tiles.
+OpenStreetMap doesn't have every tree, so tree cover is on the low side. The rules and numbers are at the top of `js/nature.js` and in `feel` just below. While someone draws a route, the colors are a first guess from the map tiles.
 
 **Run time** has two parts:
 

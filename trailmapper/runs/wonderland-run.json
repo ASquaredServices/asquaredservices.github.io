@@ -6,7 +6,7 @@
   "done": false,
   "status": "check",
   "miles": 3.79,
-  "natureness": 52,
+  "natureness": 77,
   "onTrail": 46,
   "inGreen": 69,
   "trees": 25,
@@ -25,7 +25,7 @@
     "No destination"
   ],
   "notes": "Down Revere Beach, then past Belle Isle Marsh. A good part of it is on roads.",
-  "line": "yyzaG~chpL|KrC`KtBdIx@hHLbD[pDu@vEuBMa@|BoBHk@b@s@r@OrAsBV\\fA{CVBx@eANZJEvGyGjFmEbAo@nAN\\k@z@aBHJN_@pAaArBuA^u@p@m@zGwCzA_@Ac@bCYfCu@dEsBtCwBLXNlA\\n@fElChDUbEeCTlAEt@g@|BUvAPlBC|@_@bBk@x@YHOb@@l@Pf@hAx@`BLfBMr@e@h@aAl@]bCy@NHxAlCxBdBKjFW|@Af@TtBrAZMnH?tJLRhAFhER_@bJs@dNaAdGsP|o@c@h@?b@]F",
-  "kinds": "3*14,0*10,1*4,3,1*10,3*8,1*5,3*19,0,1*3,0*2,1,0*5",
-  "levels": "1*17,3*4,2*7,1,2*4,3*6,1*8,2*5,1*19,3*12"
+  "line": "yyzaG~chpL|KrC`KtBdIx@hHLbD[pDu@vEuBMa@|BoBHk@b@s@r@OrAsBV\\fA{CVBx@eANZJEvGyGjFmEbAo@nAN\\k@z@aBHJN_@pAaArBuA^u@p@m@zGwCzA_@Ac@bCYfCu@dEsBtCwBLXNlA\\n@fElChDUbEeCTlAEt@g@|BUvAPlBC|@_@bBk@x@YHOb@@l@Pf@hAx@`BLfBMr@e@h@aAl@]bCy@NHxAlCxBdBKjFW|@Af@TtBrAZMnH?tJLRhAFhER_@bJs@dNaAdGaCdJqLvd@c@h@?b@]F",
+  "kinds": "3*14,0*10,1*4,3,1*10,3*8,1*5,3*19,0,1*3,0*2,1,0*6",
+  "levels": "1*14,2*14,1,2*10,1*8,2*5,1*19,2*9,3*4"
 }

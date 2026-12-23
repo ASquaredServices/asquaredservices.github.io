@@ -6,7 +6,7 @@
   "done": false,
   "status": "check",
   "miles": 4.22,
-  "natureness": 52,
+  "natureness": 75,
   "onTrail": 62,
   "inGreen": 67,
   "trees": 20,
@@ -28,7 +28,7 @@
     "No destination"
   ],
   "notes": "Down the Mystic River to Wellington. Highways run nearby, but far enough off that noise and fumes stay low.",
-  "line": "qxyaGbz`qL@KgKsJaC{BYGwDq@o@F}@uNwCZuLe@_H@Jq@QWe@J_BYSSODuBmAUUE]zCyNdAaETc@VMMg@jCuJtA}DtCkGZm@LWlAfAZq@JJz@kBr@`@vF_ENA^t@fAUhBZtAEjCPpAQvB_AFQrA_@n@qAt@c@rA_BnDsLb@M`BH~AuBNaAS_CRiA`A}CtByGVIhAYn@a@b@_CZyF`AoAjAUlBp@tArCj@H\\SLe@F{Af@gB?c@cCkG?kBZkBIy@WM_B^{A[g@Jo@b@kBD_As@HiCRc@^QtBDVMLm@BgC\\_Aj@Yx@GzAPZK|@uA]_A{C{@XsAh@JDKjBf@NBbB}Ah@oAJyDO{Ct@yCdD_FfAyBbGIXg@?iA}KQiA]iAC",
-  "kinds": "0*13,1*4,0*5,2*2,0*6,1*2,3*65,1*2,0*3,1,3*12,1",
-  "levels": "3*2,2*2,3*24,2*4,1*19,2*5,3*2,1*39,3*6,1*13"
+  "line": "qxyaGbz`qL@KiOoNqEy@o@F}@uNwCZuLe@_H@Jq@QWe@J_BYSSODuBmAUUE]zCyNdAaETc@VMMg@jCuJtA}DtCkGh@eAlAfAZq@JJz@kBr@`@vF_ENA^t@fAUhBZtAEjCPpAQvB_AFQrA_@n@qAt@c@rA_BnDsLb@M`BH~AuBNaAS_CRiAvDwL`Bc@n@a@b@_CZyF`AoAjAUlBp@tArCj@H\\SLe@F{Af@gB?c@cCkG?kBZkBIy@WM_B^{A[g@Jo@b@kBD_As@HiCRc@^QtBDVMLm@BgC\\_Aj@Yx@GzAPZK|@uA]_A{C{@XsAh@JDKjBf@NBbB}Ah@oAJyDO{Ct@yCdD_FfAyBbGIXg@?iA}KQiA]iAC",
+  "kinds": "0*11,1*4,0*5,2*2,0*5,1*2,3*63,1*2,0*3,1,3*12,1",
+  "levels": "2*5,3*21,2*3,1*19,2*5,1*39,3*6,1*13"
 }
