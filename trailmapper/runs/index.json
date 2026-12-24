@@ -495,7 +495,7 @@
    "kinds": "0*2,3*3,0*3,2*2,3*50,0*13,3*14,1*4,3*32,1*2,0,3*24,1*2,3*20,1,0*6",
    "levels": "2*5,3*6,1*49,3*3,2*10,1*14,2*4,1*32,2*3,1*24,2*2,1*20,2*3,3*4"
   },
-  "hammond-pond": {
+  "south-boston-shoreline": {
    "name": "South Boston Shoreline",
    "area": "Through Mattapan, Dorchester, and Southie.",
    "start": "Southie",

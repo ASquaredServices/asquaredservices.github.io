@@ -185,6 +185,8 @@ export class RunMap {
     this.faded = false;
     this.handlers = handlers;
     this.picking = null;
+    this.cursor = "";
+    this.drafted = [];
     this.map = new maplibre.Map({
       container, center: [-71.09, 42.365], zoom: 10.6, minZoom: 8, maxZoom: 18,
       style: {
@@ -372,62 +374,100 @@ export class RunMap {
     this.map.fitBounds(box, { padding, maxZoom: 15.5, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700 });
   }
 
-  pin(place, element, onDrag, onMove) {
-    const marker = new maplibre.Marker({ element, draggable: !!onDrag }).setLngLat([place[1], place[0]]).addTo(this.map);
+  // Puts an element on the map. With `drop`, it can be dragged.
+  pin(place, element, { start, move, drop } = {}) {
+    const marker = new maplibre.Marker({ element, draggable: !!drop }).setLngLat([place[1], place[0]]).addTo(this.map);
     const at = () => { const { lat, lng } = marker.getLngLat(); return [lat, lng]; };
-    if (onDrag) marker.on("dragend", () => { this.justDropped = Date.now(); onDrag(at()); });
-    if (onMove) marker.on("drag", () => onMove(at()));
+    if (!drop) return marker;
+    marker.on("dragstart", () => { this.dragging = true; start?.(); });
+    marker.on("drag", () => move?.(at()));
+    marker.on("dragend", () => { this.dragging = false; this.justDropped = Date.now(); drop(at()); });
     return marker;
   }
 
   // While `handler` is set, clicks go to it instead of choosing runs.
   pick(handler, cursor = "crosshair") {
     this.picking = handler;
-    this.map.getCanvas().style.cursor = handler ? cursor : "";
+    this.cursor = handler ? cursor : "";
+    if (!this.dragging) this.map.getCanvas().style.cursor = this.cursor;
   }
 
   // The line being edited, as [{ path, kinds, levels }]. Stretches without
   // `kinds` aren't on the map's paths yet, and `bad` ones never will be.
-  draft(parts) { this.map.getSource("draft").setData(collection((parts || []).filter((p) => p.path?.length > 1).flatMap((p) => byLevel(p, {})))); }
+  draft(parts) {
+    this.drafted = (parts || []).filter((p) => p.path?.length > 1);
+    this.map.getSource("draft").setData(collection(this.drafted.flatMap((p) => byLevel(p, {}))));
+  }
+
+  // The spot on the line being edited that's under the mouse or finger, if any.
+  draftAt(point, slack) {
+    if (!this.map.queryRenderedFeatures([[point.x - slack, point.y - slack], [point.x + slack, point.y + slack]], { layers: ["draft-touch"] }).length) return null;
+    let best = Infinity, spot = null;
+    for (const { path } of this.drafted) {
+      let a = this.map.project([path[0][1], path[0][0]]);
+      for (let i = 1; i < path.length; i++) {
+        const b = this.map.project([path[i][1], path[i][0]]), dx = b.x - a.x, dy = b.y - a.y;
+        const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1))), away = Math.hypot(a.x + t * dx - point.x, a.y + t * dy - point.y);
+        if (away < best) { best = away; spot = [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * t, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * t]; }
+        a = b;
+      }
+    }
+    return spot;
+  }
 
   // Lets people pull the line being edited out of shape, with a mouse or a
-  // finger. `drop` gets where they grabbed it and where they let go.
-  // Returns a function that turns it off.
+  // finger. A dot shows where they'd grab it. `drop` gets where they grabbed it
+  // and where they let go. Returns a function that turns it off.
   pull({ drag, drop }) {
     const map = this.map, canvas = map.getCanvas();
-    const at = (event) => [event.lngLat.lat, event.lngLat.lng];
-    const hit = (point, slack) => map.queryRenderedFeatures([[point.x - slack, point.y - slack], [point.x + slack, point.y + slack]], { layers: ["draft-touch"] }).length > 0;
-    let from = null, last = null, dot = null;
+    let from = null, last = null, dot = null, began = null;
+    const show = (at) => {
+      if (!at) { dot?.remove(); dot = null; return; }
+      dot ||= this.pin(at, Object.assign(document.createElement("div"), { className: "dot new" }));
+      dot.setLngLat([at[1], at[0]]);
+    };
     const move = (event) => {
       if (event.points?.length > 1) return stop();
-      last = at(event);
-      dot ||= this.pin(last, Object.assign(document.createElement("div"), { className: "dot new" }));
-      dot.setLngLat([last[1], last[0]]);
+      if (!last && event.point.dist(began) < 4) return; // still just a click
+      last = [event.lngLat.lat, event.lngLat.lng];
+      show(last);
       drag(from, last);
     };
     const stop = () => {
+      if (!from) return;
+      const pulled = last && [from, last];
       map.off("mousemove", move); map.off("touchmove", move);
-      dot?.remove();
-      if (from && last) { this.justDropped = Date.now(); drop(from, last); }
-      from = last = dot = null;
+      from = last = null;
       this.dragging = false;
-      canvas.style.cursor = this.picking ? "crosshair" : "";
+      show(null);
+      canvas.style.cursor = this.cursor;
+      if (pulled) { this.justDropped = Date.now(); drop(...pulled); }
     };
+    // A point that's on top of the line is dragged instead of the line.
+    const free = (event) => !this.dragging && event.originalEvent.target === canvas;
     const begin = (event) => {
-      if (from || event.points?.length > 1 || event.originalEvent.button > 0 || !hit(event.point, event.points ? 10 : 0)) return;
+      if (!free(event) || event.points?.length > 1 || event.originalEvent.button > 0 || event.originalEvent.ctrlKey) return;
+      from = this.draftAt(event.point, event.points ? 10 : 0);
+      if (!from) return;
       event.preventDefault(); // keeps the map still
-      from = at(event);
+      began = event.point;
       this.dragging = true;
       canvas.style.cursor = "grabbing";
       map.on("mousemove", move); map.on("touchmove", move);
     };
-    const hint = (event) => { if (!this.dragging) canvas.style.cursor = hit(event.point, 0) ? "grab" : this.picking ? "crosshair" : ""; };
-    map.on("mousedown", begin); map.on("touchstart", begin); map.on("mousemove", hint);
+    const hint = (event) => {
+      if (this.dragging) return;
+      const spot = free(event) && this.draftAt(event.point, 0);
+      show(spot);
+      canvas.style.cursor = spot ? "grab" : this.cursor;
+    };
+    const leave = () => { if (!from) show(null); };
+    map.on("mousedown", begin); map.on("touchstart", begin); map.on("mousemove", hint); map.on("mouseout", leave);
     addEventListener("mouseup", stop); addEventListener("touchend", stop); addEventListener("touchcancel", stop);
     return () => {
-      map.off("mousedown", begin); map.off("touchstart", begin); map.off("mousemove", hint);
+      map.off("mousedown", begin); map.off("touchstart", begin); map.off("mousemove", hint); map.off("mouseout", leave);
       removeEventListener("mouseup", stop); removeEventListener("touchend", stop); removeEventListener("touchcancel", stop);
-      from = null; stop();
+      last = null; stop(); show(null);
     };
   }
 }

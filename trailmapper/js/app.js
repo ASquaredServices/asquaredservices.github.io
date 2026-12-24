@@ -95,9 +95,11 @@ async function loadRuns() {
 }
 
 export function rebuild() {
-  const edits = store.get("edits", {});
+  const edits = store.get("edits", {}), published = new Set([...state.published.values()].map(runFile));
   for (const slug of Object.keys(edits)) {
-    if (state.published.has(slug) && runFile(edits[slug]) === runFile(state.published.get(slug))) { delete edits[slug]; store.set("edits", edits); }
+    // Edits saved by the first version, with a `first`, have no real route.
+    if (edits[slug].first) { delete edits[slug]; store.set("edits", edits); continue; }
+    if (published.has(runFile(edits[slug]))) { delete edits[slug]; store.set("edits", edits); }
   }
   const checked = store.get("checked", []).filter((slug) => !state.index.confirmed.includes(slug) && state.published.has(slug));
   store.set("checked", checked);
@@ -533,7 +535,7 @@ function setHome(home) {
 function placeHome() {
   homePin?.remove();
   const pin = h("div", { className: "home-pin", title: state.home.name + ". Drag to move." }, icon(ICONS.home, 17));
-  homePin = map.pin([state.home.lat, state.home.lon], pin, ([lat, lon]) => setHome({ name: "My home", lat, lon }));
+  homePin = map.pin([state.home.lat, state.home.lon], pin, { drop: ([lat, lon]) => setHome({ name: "My home", lat, lon }) });
 }
 
 function pickHome() {

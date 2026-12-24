@@ -18,6 +18,14 @@ export function meters(a, b) {
 
 // ------------------------------------------------------------- Queries
 
+// A point part of the way from `a` to `b`, and how far along `p` is between them.
+export const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+export const project = (p, a, b) => {
+  const k = Math.cos((a[0] * Math.PI) / 180), dy = b[0] - a[0], dx = (b[1] - a[1]) * k;
+  return Math.max(0, Math.min(1, ((p[0] - a[0]) * dy + (p[1] - a[1]) * k * dx) / (dy * dy + dx * dx || 1)));
+};
+
 export class Busy extends Error {}
 
 const WAITS = [3, 6, 12, 24, 30];
@@ -83,12 +91,14 @@ function runnable(tags) {
 // `cells` to look nodes up by place.
 export function addNode(graph, p) { graph.edges.push([]); return graph.nodes.push(p) - 1; }
 
-export function indexNodes({ nodes, cells }, from = 0) {
-  for (let i = from; i < nodes.length; i++) {
-    const key = Math.floor(nodes[i][0] * 1000) + "," + Math.floor(nodes[i][1] * 1000);
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(i);
-  }
+export function indexNode({ nodes, cells }, i) {
+  const key = Math.floor(nodes[i][0] * 1000) + "," + Math.floor(nodes[i][1] * 1000);
+  if (!cells.has(key)) cells.set(key, []);
+  cells.get(key).push(i);
+}
+
+export function indexNodes(graph, from = 0) {
+  for (let i = from; i < graph.nodes.length; i++) indexNode(graph, i);
 }
 
 export function buildGraph(ways) {
@@ -201,42 +211,75 @@ export function lineIndex(lines) {
   return distance;
 }
 
-function shortest(graph, start, goals, limit, weigh, fussy) {
-  const cost = new Map([[start, 0]]), back = new Map(), done = new Set(), open = [[0, start]];
-  const want = new Set(goals);
-  while (open.length && want.size) {
-    const top = open[0], tail = open.pop();
-    if (open.length) {
-      let i = 0;
-      for (;;) {
-        let c = 2 * i + 1;
-        if (c >= open.length) break;
-        if (c + 1 < open.length && open[c + 1][0] < open[c][0]) c++;
-        if (open[c][0] >= tail[0]) break;
-        open[i] = open[c]; i = c;
-      }
-      open[i] = tail;
-    }
-    const [far, u] = top;
-    if (done.has(u)) continue;
-    if (far > limit) break;
-    done.add(u); want.delete(u);
-    for (const [v, length, kind] of graph.edges[u]) {
-      const next = far + length * (1 + (kind.cost - 1) * fussy) * weigh(v);
-      if (next < (cost.get(v) ?? Infinity)) {
-        cost.set(v, next); back.set(v, [u, length, kind]);
-        let i = open.length;
-        open.push(null);
-        while (i > 0) {
-          const parent = (i - 1) >> 1;
-          if (open[parent][0] <= next) break;
-          open[i] = open[parent]; i = parent;
-        }
-        open[i] = [next, v];
-      }
-    }
+// Spreads out from one corner along the map's paths, nearest first. It stops
+// after each corner, so it can go on later from where it was.
+export class Search {
+  constructor(graph, start, price = (length, kind) => length * kind.cost) {
+    this.graph = graph; this.price = price;
+    this.cost = new Map([[start, 0]]); this.back = new Map(); this.done = new Set(); this.open = [[0, start]];
   }
-  return { cost, back };
+
+  // How far the closest corner is that hasn't been reached yet.
+  get edge() {
+    while (this.open.length && this.done.has(this.open[0][1])) this.pop();
+    return this.open.length ? this.open[0][0] : Infinity;
+  }
+
+  // Reaches one more corner, or returns null when there are none left.
+  next() {
+    if (this.edge === Infinity) return null;
+    const { cost, back, open } = this, [far, u] = this.pop();
+    this.done.add(u);
+    for (const [v, length, kind] of this.graph.edges[u]) {
+      const next = far + this.price(length, kind, v);
+      if (next >= (cost.get(v) ?? Infinity)) continue;
+      cost.set(v, next); back.set(v, [u, length, kind]);
+      let i = open.length;
+      open.push(null);
+      while (i > 0) {
+        const parent = (i - 1) >> 1;
+        if (open[parent][0] <= next) break;
+        open[i] = open[parent]; i = parent;
+      }
+      open[i] = [next, v];
+    }
+    return u;
+  }
+
+  pop() {
+    const { open } = this, top = open[0], tail = open.pop();
+    if (!open.length) return top;
+    let i = 0;
+    for (;;) {
+      let c = 2 * i + 1;
+      if (c >= open.length) break;
+      if (c + 1 < open.length && open[c + 1][0] < open[c][0]) c++;
+      if (open[c][0] >= tail[0]) break;
+      open[i] = open[c]; i = c;
+    }
+    open[i] = tail;
+    return top;
+  }
+
+  // What it costs to get to `goal`, or Infinity when that's over `limit`.
+  to(goal, limit) {
+    while (!this.done.has(goal) && this.edge <= limit && this.next() !== null);
+    return this.done.has(goal) ? this.cost.get(goal) : Infinity;
+  }
+
+  // The steps from the start to `goal`, as [from, to, length, kind].
+  steps(goal) {
+    this.to(goal, Infinity);
+    const out = [];
+    for (let v = goal; this.back.has(v);) { const [u, length, kind] = this.back.get(v); out.push([u, v, length, kind]); v = u; }
+    return out.reverse();
+  }
+}
+
+function shortest(graph, start, goals, limit, weigh, fussy) {
+  const search = new Search(graph, start, (length, kind, v) => length * (1 + (kind.cost - 1) * fussy) * weigh(v)), want = new Set(goals);
+  while (want.size && search.edge <= limit) want.delete(search.next() ?? want.clear());
+  return search;
 }
 
 // Points spaced along a line, keeping both ends and any sharp turn.

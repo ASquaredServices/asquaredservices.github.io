@@ -19,9 +19,9 @@ The buttons in the bottom right corner switch between dark and light, show other
 
 1. Click **Add run**. To change a run, open it and click **Edit** or **Fix it**.
 2. Click along the route on the map, or open a GPX file (Strava, onthegomap and most watches can export one). The route takes the fastest way along paths and streets between the points you click.
-3. To adjust it, drag the line anywhere. Each drag adds a point, and only the part next to it changes. Double-click a point to remove it.
+3. To adjust it, drag the line anywhere. Each drag adds one point, and only the part next to it changes. Right-click a point to delete it (double-tap on a phone), and the line goes back to how it was. Ctrl+Z or ⌘Z undoes the last change.
 4. A point that's a little off moves onto the nearest path. If it's more than 60 meters from any path or street, such as in the middle of the river, the lines to it turn red and the run can't be saved until the point is moved or removed.
-5. Fill in the rest and click **Save**. The change is now in your browser only. The natureness score and the final colors take up to a minute, and you don't have to wait for them.
+5. Fill in the rest and click **Save**. If you opened an existing run and want to keep it too, give yours a new name and click **Save as new run**. The change is now in your browser only. The natureness score and the final colors take up to a minute, and you don't have to wait for them.
 6. Click **Publish** at the bottom of the list, and follow the steps there to show it to everyone.
 
 If a route ends within 150 meters of where it starts, it becomes a loop.

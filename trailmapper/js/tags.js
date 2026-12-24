@@ -20,7 +20,6 @@ export const PROS = {
   "Few stoplights": LIGHTS,
   "Easy to follow": "M12 3v18M12 5h6l2.5 2.5L18 10h-6M12 12H6l-2.5 2L6 16h6",
   "Quick run": "M13 3 5 14h6l-1 7 8-11h-6z",
-  "Close to home": "M12 21s-6.5-6-6.5-11.3a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21zM12 12a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z",
   "Near transit": "M8 4h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM5 11h14M8.5 14h.01M15.5 14h.01M8 17l-2 3.5M16 17l2 3.5",
   "Destination": FLAG,
   "Shortcuts": STOP,
@@ -47,6 +46,6 @@ export const CONS = {
 
 // Words that have changed. Runs saved with an old one show the new one, and
 // null means it's gone.
-const CHANGED = { "Midpoints": "Shortcuts", "No midpoints": "No shortcuts", "Extendable": "Easy to extend", "Can be a loop": "Works as a loop", "Close by": "Close to home", "Repetitive": "Out and back", "Vintage trolley": null };
+const CHANGED = { "Midpoints": "Shortcuts", "No midpoints": "No shortcuts", "Extendable": "Easy to extend", "Can be a loop": "Works as a loop", "Close by": null, "Close to home": null, "Repetitive": "Out and back", "Vintage trolley": null };
 
 export const current = (tags) => tags?.map((t) => (t in CHANGED ? CHANGED[t] : t)).filter(Boolean);

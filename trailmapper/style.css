@@ -207,7 +207,6 @@ details:not(.trip) summary { color: var(--soft); font-size: 14px; }
 .dot.last { background: var(--finish); }
 .dot.loop { background: linear-gradient(90deg, var(--start) 50%, var(--finish) 50%); }
 .dot.lost { background: #fff; border-color: var(--finish); }
-.dot.soft { width: 12px; height: 12px; border-width: 3px; }
 .dot.new { pointer-events: none; }
 #tip { position: fixed; top: 0; left: 0; z-index: 2; pointer-events: none; background: var(--solid); border: 1px solid var(--edge); border-radius: var(--small); padding: 7px 10px; max-width: 220px; }
 #tip b { display: block; font-weight: 600; }
@@ -231,7 +230,6 @@ details:not(.trip) summary { color: var(--soft); font-size: 14px; }
   #map .cluster button { width: 40px; min-height: 40px; }
   input:not([type=checkbox]), textarea { font-size: 16px; }
   .dot { width: 22px; height: 22px; }
-  .dot.soft { width: 16px; height: 16px; }
   #tip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .busy::before { animation-duration: 4s; } }

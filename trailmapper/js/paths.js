@@ -5,7 +5,7 @@
 // come later from osm.js.
 
 import { CONFIG } from "../config.js";
-import { meters, addNode, indexNodes, nearest, follow } from "./osm.js";
+import { meters, addNode, indexNode, indexNodes, nearest, follow, Search, between, project } from "./osm.js";
 
 const ZOOM = 14, SIZE = 4096, WORLD = SIZE * 2 ** ZOOM;
 
@@ -184,6 +184,8 @@ export class Network {
     this.graph = { nodes: [], edges: [], cells: new Map() };
     this.tiles = new Map();
     this.spots = new Map(); // where each corner is, to join lines that meet
+    this.streets = { nodes: this.graph.nodes, cells: new Map() }; // only the corners on streets
+    this.searches = new Map();
     this.fetchTile = fetchTile;
   }
 
@@ -228,7 +230,7 @@ export class Network {
       this.spots.set(cx * WORLD + cy, [id, wx, wy]);
       return id;
     };
-    const { nodes, edges } = this.graph;
+    const { nodes, edges } = this.graph, onStreet = new Set();
     for (const { kind, line } of crossings(lines)) {
       let from = null;
       for (const p of line) {
@@ -241,6 +243,7 @@ export class Network {
             const next = s === parts ? to : addNode(this.graph, [a[0] + ((b[0] - a[0]) * s) / parts, a[1] + ((b[1] - a[1]) * s) / parts]), length = meters(nodes[last], nodes[next]);
             edges[last].push([next, length, kind]);
             edges[next].push([last, length, kind]);
+            if (!kind.trail) onStreet.add(last).add(next);
             last = next;
           }
         }
@@ -248,6 +251,7 @@ export class Network {
       }
     }
     indexNodes(this.graph, fresh);
+    for (const i of onStreet) indexNode(this.streets, i);
   }
 
   covers(p) { return this.tiles.get(Math.floor(across(p[1]) / SIZE) + "/" + Math.floor(down(p[0]) / SIZE)) === true; }
@@ -257,18 +261,48 @@ export class Network {
 
   follow(line, options) { return follow(this.graph, line, options); }
 
+  around(p, reach, count) { return nearest(this.graph, p, reach, count); }
+
+  // A search of the paths around one corner. The last few are kept, because
+  // most of a route stays put while one point is being dragged.
+  search(node) {
+    const kept = this.searches.get(node), search = kept?.size === this.graph.nodes.length ? kept.search : new Search(this.graph, node);
+    this.searches.delete(node);
+    this.searches.set(node, { search, size: this.graph.nodes.length });
+    if (this.searches.size > 24) this.searches.delete(this.searches.keys().next().value);
+    return search;
+  }
+
+  // The corners a point could go on, closest first, without scraps of path that
+  // lead nowhere.
+  corners(p) {
+    const near = nearest(this.graph, p, REACH, 6).map(([node]) => node);
+    const good = near.filter((node) => {
+      const search = this.search(node);
+      while (search.done.size < 60 && search.edge < Infinity) search.next();
+      return search.edge < Infinity;
+    });
+    return good.length ? good : near;
+  }
+
   // What a step of a route runs on. Tiles don't say which footways are
   // sidewalks, so one right beside a street counts as part of the street.
   ground([from, to, , kind]) {
     if (!kind.walk) return kind.gap ? { trail: false, level: 2 } : kind;
-    const a = this.graph.nodes[from], b = this.graph.nodes[to], middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    for (const [n] of nearest(this.graph, middle, 16, 12)) {
-      const street = this.graph.edges[n].find((e) => !e[2].trail);
-      if (street) return street[2];
+    const { nodes, edges } = this.graph, middle = between(nodes[from], nodes[to], 0.5);
+    let closest = SIDEWALK, street = null;
+    for (const [n] of nearest(this.streets, middle, SIDEWALK + 12, 16)) {
+      for (const [other, , on] of edges[n]) {
+        if (on.trail) continue;
+        const away = meters(middle, between(nodes[n], nodes[other], project(middle, nodes[n], nodes[other])));
+        if (away < closest) { closest = away; street = on; }
+      }
     }
-    return kind;
+    return street || kind;
   }
 }
+
+const SIDEWALK = 17; // how far a sidewalk is from the middle of its street, at most
 
 // A point farther than this from every path and street can't be reached.
 export const REACH = 60;
