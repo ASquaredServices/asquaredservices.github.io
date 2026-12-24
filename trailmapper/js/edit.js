@@ -4,7 +4,8 @@ import { CONFIG } from "../config.js";
 import { h, fill, icon, slugify } from "./util.js";
 import { Busy, meters, load, simplify, encodeLine, packKinds } from "./osm.js";
 import { Network } from "./paths.js";
-import { Route, NEAR_LOOP } from "./route.js";
+import { Route, NEAR_LOOP, stretchOf, without } from "./route.js";
+import { mistakes } from "./twice.js";
 import { saveLocal, localEdits, sidePadding } from "./app.js";
 import { ICONS } from "./icons.js";
 import { PROS, CONS } from "./tags.js";
@@ -37,6 +38,7 @@ async function scoreLine(path, say) {
   return detail.measure(detail.follow(path, CLOSE).steps);
 }
 
+const distance = (m) => (m < 160 ? Math.round((m * 3.2808) / 10) * 10 + " ft" : (m / 1609.344).toFixed(1) + " mi");
 const measured = (from) => Object.fromEntries(MEASURED.map((k) => [k, from[k]]));
 const drawn = ({ line, kinds, levels }) => ({ line: encodeLine(line), kinds: packKinds(kinds), levels: packKinds(levels) });
 
@@ -210,6 +212,7 @@ export function openEditor({ card, map, run, taken, done }) {
     const path = route.path(), many = route.points.length > 1, gap = many ? meters(route.points[0].at, route.points.at(-1).at) : 0;
     const numbers = scores || (untouched && run.miles ? run : null), miles = numbers?.miles ?? (route.found ? length(path) : null);
     const figure = (picture, value, label) => h("span", { title: label }, icon(picture, 16), h("b", {}, value));
+    const whole = route.found && !busy ? (scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.drawn()) : [], turns = whole.length === 1 ? mistakes(whole[0].path) : [];
     submit.disabled = route.bad || !!busy;
     if (asNew) asNew.disabled = submit.disabled;
     ends.hidden = route.loop;
@@ -221,6 +224,10 @@ export function openEditor({ card, map, run, taken, done }) {
       route.bad && h("p", { className: "bad" }, "The red part can't be reached on foot. Move or remove its point to save."),
       waiting && waiting !== "Scoring" && h("p", { className: "hint" }, waiting),
       !busy && !many && h("p", {}, "Click along the route on the map, or open a GPX file."),
+      // Going back the same way may be a slip. Points of a new run can be deleted.
+      turns.map((t) => h("div", { className: "bar" },
+        h("button", { type: "button", title: "Show it on the map", onclick: () => map.fit(stretchOf(whole[0], t.from, t.to), sidePadding()) }, icon(ICONS.turn, 16), "Doubles back " + distance(t.back)),
+        route.base && h("button", { type: "button", onclick: () => change((r) => Object.assign(r, Route.along(without(whole[0], t.from, t.to)))) }, icon(ICONS.trash, 16), "Take out"))),
       many && h("p", { className: "hint" }, `Drag the line to add a point. ${DELETE} a point to delete it.`),
       h("div", { className: "bar" },
         past.length > 0 && h("button", { type: "button", onclick: undo }, icon(ICONS.undo, 16), "Undo"),

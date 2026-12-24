@@ -144,7 +144,7 @@ function bestStart(run, going, coming) {
     const there = transit.trip(going, path[i], near), back = transit.trip(coming, path[i], near);
     if (there && back && there.cost + back.cost < best - 0.5) { best = there.cost + back.cost; found = i; }
   }
-  return found;
+  return meters(path[0], path[found]) < 80 ? 0 : found; // not a few steps from where the run is saved to start
 }
 
 // Works out travel and total times for every run from the current home.

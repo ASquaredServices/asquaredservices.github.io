@@ -114,6 +114,25 @@ function attach(out, part) {
   return out;
 }
 
+export const stretchOf = (line, from, to) => new Base(line).slice(from, to).path;
+
+// A line with the stretch between two places left out. Where the ends meet, it
+// can still go past the spot and back for a few meters, so that goes too.
+export function without(line, from, to) {
+  const base = new Base(line), out = attach(attach(null, base.slice(0, from)), base.slice(to, base.length)), { path, kinds, levels } = out;
+  for (let i = 1, s = 0; i < path.length - 1; i++) {
+    s += meters(path[i - 1], path[i]);
+    if (Math.abs(s - from) > 2 * STUB) continue;
+    const back = project(path[i + 1], path[i], path[i - 1]), onto = between(path[i], path[i - 1], back);
+    const far = project(path[i - 1], path[i], path[i + 1]), over = between(path[i], path[i + 1], far);
+    if (!(back > 0 && meters(path[i + 1], onto) < SAME) && !(far > 0 && meters(path[i - 1], over) < SAME)) continue;
+    s -= meters(path[i - 1], path[i]);
+    path.splice(i, 1); kinds.splice(i - 1, 1); levels.splice(i - 1, 1);
+    i = Math.max(0, i - 2); s = path.slice(1, i + 1).reduce((sum, p, k) => sum + meters(path[k], p), 0);
+  }
+  return out;
+}
+
 // A stretch found on the map, with colors to use until it's scored.
 function stretch(net, steps) {
   const ground = steps.map((s) => net.ground(s));
@@ -204,18 +223,22 @@ export class Route {
     if (i < this.legs.length) this.legs[i] = null;
   }
 
-  // Adds one point, by pulling the line at `from` over to `to`.
+  // Adds one point, by pulling the line at `from` over to `to`. Where the route
+  // passes `from` more than once, its third number tells which pass is meant, as
+  // meters from the start.
   pull(from, to) {
-    let best = Infinity, where = null;
+    let best = Infinity, where = null, start = 0;
     this.legs.forEach((leg, i) => {
       let along = 0;
       for (const part of leg?.parts || (leg ? [leg] : this.rough(i))) {
         for (let k = 1; k < part.path.length; k++) {
-          const a = part.path[k - 1], b = part.path[k], d = meters(a, b), t = project(from, a, b), away = meters(from, between(a, b, t));
+          const a = part.path[k - 1], b = part.path[k], d = meters(a, b), t = project(from, a, b);
+          const away = meters(from, between(a, b, t)) + (from[2] === undefined ? 0 : Math.abs(start + along + d * t - from[2]) / 50);
           if (away < best) { best = away; where = [i, along + d * t]; }
           along += d;
         }
       }
+      start += along;
     });
     if (!where) return;
     const [i, along] = where;

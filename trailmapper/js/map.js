@@ -5,6 +5,8 @@ import * as maplibre from "../vendor/maplibre-gl.mjs";
 import { CONFIG } from "../config.js";
 import { h, fill, icon } from "./util.js";
 import { ICONS } from "./icons.js";
+import { meters, between } from "./osm.js";
+import { sideBySide, turnsBack } from "./twice.js";
 
 export const INK = {
   dark: {
@@ -28,6 +30,19 @@ const grow = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...st
 const kind = (...names) => ["match", ["get", "class"], names, true, false];
 const TRAIL = ["match", ["get", "subclass"], ["cycleway", "path", "bridleway"], true, false];
 const ROUND = { "line-cap": "round", "line-join": "round" };
+// Where a run covers a path more than once, the passes are drawn side by side,
+// each on its right. This is how far off a pass is, in pixels.
+const APART = [[10, 4.5], [15, 9], [18, 12]];
+const LANES = grow(...APART.flatMap(([zoom, wide]) => [zoom, ["case", [">", ["get", "lane"], 0], ["*", wide, ["-", ["get", "lane"], 0.5]], 0]]));
+
+// The same for one zoom, to tell which pass is under the mouse.
+function shift(lane, zoom) {
+  if (!lane) return 0;
+  let k = APART.findIndex(([z]) => z > zoom);
+  if (k < 1) return (lane - 0.5) * APART[k ? APART.length - 1 : 0][1];
+  const [[from, low], [to, high]] = [APART[k - 1], APART[k]];
+  return (lane - 0.5) * (low + ((high - low) * (1.5 ** (zoom - from) - 1)) / (1.5 ** (to - from) - 1));
+}
 const PLACES = ["neighborhoods", "towns"];
 const START = "#23b45d", FINISH = "#e0362c";
 
@@ -92,6 +107,7 @@ function runLayers(ink, others, faded) {
   const hover = ["boolean", ["feature-state", "hover"], false], one = ["get", "one"];
   const color = ["match", ["get", "level"], ...ink.levels.flatMap((c, i) => [i + 1, c]), -1, ink.levels[3], ink.ends];
   const wide = (from, to) => grow(10, ["case", one, from, hover, from, from * 0.65], 15, ["case", one, to, hover, to, to * 0.65]);
+  const beside = { "line-offset": LANES };
   return [
     { id: "trails", type: "line", source: "trails", maxzoom: 13, layout: ROUND, paint: { "line-color": ink.palePath, "line-width": grow(9, 0.8, 13, 1.7), "line-opacity": others ? 0.9 : 0 } },
     {
@@ -102,9 +118,9 @@ function runLayers(ink, others, faded) {
     },
     { id: "area", type: "fill", source: "area", paint: { "fill-color": ink.area, "fill-opacity": 0.06 } },
     { id: "area-edge", type: "line", source: "area", paint: { "line-color": ink.area, "line-width": 1.2, "line-opacity": 0.45, "line-dasharray": [3, 3] } },
-    { id: "runs-edge", type: "line", source: "parts", layout: ROUND, paint: { "line-color": ink.casing, "line-width": wide(6, 11) } },
-    { id: "runs-line", type: "line", source: "parts", layout: ROUND, paint: { "line-color": color, "line-width": wide(3.4, 6.5) } },
-    { id: "draft-line", type: "line", source: "draft", filter: [">", ["get", "level"], 0], layout: ROUND, paint: { "line-color": color, "line-width": 5 } },
+    { id: "runs-edge", type: "line", source: "parts", layout: ROUND, paint: { "line-color": ink.casing, "line-width": wide(6, 11), ...beside } },
+    { id: "runs-line", type: "line", source: "parts", layout: ROUND, paint: { "line-color": color, "line-width": wide(3.4, 6.5), ...beside } },
+    { id: "draft-line", type: "line", source: "draft", filter: [">", ["get", "level"], 0], layout: ROUND, paint: { "line-color": color, "line-width": 5, ...beside } },
     { id: "draft-rough", type: "line", source: "draft", filter: ["<", ["get", "level"], 1], layout: ROUND, paint: { "line-color": color, "line-width": 3.5, "line-dasharray": [0.6, 1.8] } },
   ];
 }
@@ -122,11 +138,27 @@ function metroLayers(ink, lines) {
   ];
 }
 
+// Arrows along a line. Passes that are side by side get more of them.
+function arrows(id, source, beside) {
+  const size = { 10: 0.7, 15: 1.1, 18: 1.1 }, down = (y) => ["literal", [0, y]]; // the map scales this by the icon's size
+  const off = APART.flatMap(([zoom, wide]) => [zoom, ["match", ["get", "lane"], ...[1, 2, 3, 4].flatMap((n) => [n, down(((n - 0.5) * wide) / size[zoom])]), down(0)]]);
+  return {
+    id, type: "symbol", source, filter: beside ? [">", ["get", "lane"], 0] : ["==", ["get", "lane"], 0],
+    layout: { "symbol-placement": "line", "symbol-spacing": beside ? 55 : 130, "icon-image": "arrow", "icon-size": grow(10, 0.7, 15, 1.1), "icon-allow-overlap": true, "icon-ignore-placement": true, ...(beside && { "icon-offset": grow(...off) }) },
+  };
+}
+
+const DOTS = { "icon-allow-overlap": true, "icon-ignore-placement": true };
 const topLayers = (ink) => [
-  { id: "arrows", type: "symbol", source: "route", layout: { "symbol-placement": "line", "symbol-spacing": 130, "icon-image": "arrow", "icon-size": grow(10, 0.7, 15, 1.1), "icon-allow-overlap": true, "icon-ignore-placement": true } },
+  arrows("arrows", "route", false),
+  arrows("arrows-beside", "route", true),
+  arrows("draft-arrows", "draft", true),
+  { id: "draft-turns", type: "symbol", source: "draft-turns", layout: { "icon-image": "end-turn", ...DOTS } },
   { id: "runs-touch", type: "line", source: "runs", paint: { "line-width": 14, "line-opacity": 0 } },
-  { id: "draft-touch", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0 } },
-  { id: "ends-dot", type: "symbol", source: "ends", layout: { "icon-image": ["concat", "end-", ["get", "end"]], "icon-allow-overlap": true, "icon-ignore-placement": true } },
+  // Where a mouse can grab the line: on each pass as drawn, and on the path itself.
+  { id: "draft-touch", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0, "line-offset": LANES } },
+  { id: "draft-touch-path", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0 } },
+  { id: "ends-dot", type: "symbol", source: "ends", layout: { "icon-image": ["concat", "end-", ["get", "end"]], ...DOTS } },
   { id: "ends-name", type: "symbol", source: "ends", layout: { "text-field": ["get", "name"], "text-font": ["Overpass"], "text-size": 13, "text-anchor": "bottom", "text-offset": [0, -0.95], "text-allow-overlap": true }, paint: { "text-color": ink.ends, "text-halo-color": ink.halo, "text-halo-width": 2 } },
 ];
 
@@ -153,19 +185,29 @@ function endDot(first, second = first) {
   return pen.getImageData(0, 0, 48, 48);
 }
 
+// The sign where a run turns around and goes back the way it came.
+function turnSign() {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 48, height: 48 }), pen = canvas.getContext("2d");
+  for (const [radius, color] of [[21, "#1a1c1fcc"], [19, "#ffffff"]]) { pen.beginPath(); pen.arc(24, 24, radius, 0, 2 * Math.PI); pen.fillStyle = color; pen.fill(); }
+  Object.assign(pen, { strokeStyle: "#1a1c1f", lineWidth: 3.6, lineCap: "round", lineJoin: "round" });
+  pen.stroke(new Path2D("M17 33V21a6.5 6.5 0 0 1 13 0v11M25 27.5l5 5 5-5"));
+  return pen.getImageData(0, 0, 48, 48);
+}
+
 const collection = (features = []) => ({ type: "FeatureCollection", features });
 const flip = (line) => line.map((p) => [p[1], p[0]]);
 const feature = (geometry, properties, id) => ({ type: "Feature", id, geometry, properties });
+const point = (p, name, end) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, end });
 const line = (path, properties, id) => feature({ type: "LineString", coordinates: flip(path) }, properties, id);
 
 // A path cut wherever its color changes. The levels go from 1, a trail, to 4,
 // the worst roads. 0 is a rough line, and -1 can't be run.
 function byLevel({ path, kinds, levels, bad }, properties, id) {
-  if (bad || !kinds?.length) return [line(path, { ...properties, level: bad ? -1 : 0 }, id)];
+  if (bad || !kinds?.length) return [line(path, { lane: 0, ...properties, level: bad ? -1 : 0 }, id)];
   const parts = [], at = (i) => levels?.[i] || (kinds[i] > 1 ? 1 : 3 - kinds[i]);
   for (let i = 0, j; i < kinds.length; i = j) {
     for (j = i; j < kinds.length && at(j) === at(i);) j++;
-    parts.push(line(path.slice(i, j + 1), { ...properties, level: at(i) }, id));
+    parts.push(line(path.slice(i, j + 1), { lane: 0, ...properties, level: at(i) }, id));
   }
   return parts;
 }
@@ -215,9 +257,10 @@ export class RunMap {
 
   addRuns() {
     const map = this.map, ink = INK[this.theme];
-    for (const id of ["trails", "metro", "stations", "runs", "area", "parts", "route", "ends", "draft"]) map.addSource(id, { type: "geojson", data: collection() });
+    for (const id of ["trails", "metro", "stations", "runs", "area", "parts", "route", "ends", "draft", "draft-turns"]) map.addSource(id, { type: "geojson", data: collection() });
     map.addImage("arrow", arrow(ink), { pixelRatio: 2 });
     for (const [end, ...colors] of [["start", START], ["finish", FINISH], ["loop", START, FINISH]]) map.addImage("end-" + end, endDot(...colors), { pixelRatio: 2 });
+    map.addImage("end-turn", turnSign(), { pixelRatio: 2 });
     for (const layer of runLayers(ink, this.others, false)) map.addLayer(layer, "water-names");
     for (const layer of metroLayers(ink, [])) map.addLayer(layer, "all-runs");
     this.showMetro(this.metro);
@@ -350,11 +393,11 @@ export class RunMap {
     if (key !== this.shown) {
       this.shown = key;
       this.map.removeFeatureState({ source: "parts" });
-      this.map.getSource("parts").setData(collection(shown.flatMap((r, i) => byLevel({ path: r.path, kinds: r.kindList, levels: r.levelList }, { slug: r.slug, one: !!chosen }, i))));
-      this.map.getSource("route").setData(collection(chosen ? [line(chosen.path, {})] : []));
-      const point = (p, name, end) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, end });
-      this.map.getSource("ends").setData(collection(!chosen ? [] : chosen.loop ? [point(chosen.path[0], "Start/finish", "loop")]
-        : [point(chosen.path[0], "Start", "start"), point(chosen.path[chosen.path.length - 1], "Finish", "finish")]));
+      const whole = shown.map((r) => [{ path: r.path, kinds: r.kindList, levels: r.levelList }]), passes = chosen ? [sideBySide(whole[0])] : whole;
+      this.map.getSource("parts").setData(collection(passes.flatMap((parts, i) => parts.flatMap((p) => byLevel(p, { slug: shown[i].slug, one: !!chosen, lane: p.lane || 0 }, i)))));
+      this.map.getSource("route").setData(collection(chosen ? passes[0].map((p) => line(p.path, { lane: p.lane })) : []));
+      this.map.getSource("ends").setData(collection(!chosen ? [] : [...turnsBack(chosen.path).map((t) => point(t.at, "", "turn")),
+        ...(chosen.loop ? [point(chosen.path[0], "Start/finish", "loop")] : [point(chosen.path[0], "Start", "start"), point(chosen.path[chosen.path.length - 1], "Finish", "finish")])]));
     }
     shown.forEach((r, i) => this.map.setFeatureState({ source: "parts", id: i }, { hover: r.slug === hover }));
     this.runs.forEach((r, i) => this.map.setFeatureState({ source: "runs", id: i }, { hover: r.slug === hover }));
@@ -395,21 +438,25 @@ export class RunMap {
   // The line being edited, as [{ path, kinds, levels }]. Stretches without
   // `kinds` aren't on the map's paths yet, and `bad` ones never will be.
   draft(parts) {
-    this.drafted = (parts || []).filter((p) => p.path?.length > 1);
-    this.map.getSource("draft").setData(collection(this.drafted.flatMap((p) => byLevel(p, {}))));
+    this.drafted = sideBySide((parts || []).filter((p) => p.path?.length > 1));
+    this.map.getSource("draft").setData(collection(this.drafted.flatMap((p) => byLevel(p, { lane: p.lane }))));
+    this.map.getSource("draft-turns").setData(collection(turnsBack(this.drafted.flatMap((p, i) => p.path.slice(i ? 1 : 0))).map((t) => point(t.at, "", "turn"))));
   }
 
-  // The spot on the line being edited that's under the mouse or finger, if any.
+  // The spot on the line being edited that's under the mouse or finger, if any,
+  // and how far along the line that is, in meters.
   draftAt(point, slack) {
-    if (!this.map.queryRenderedFeatures([[point.x - slack, point.y - slack], [point.x + slack, point.y + slack]], { layers: ["draft-touch"] }).length) return null;
-    let best = Infinity, spot = null;
-    for (const { path } of this.drafted) {
+    if (!this.map.queryRenderedFeatures([[point.x - slack, point.y - slack], [point.x + slack, point.y + slack]], { layers: ["draft-touch", "draft-touch-path"] }).length) return null;
+    let best = Infinity, spot = null, along = 0;
+    for (const { path, lane } of this.drafted) {
+      const off = shift(lane, this.map.getZoom());
       let a = this.map.project([path[0][1], path[0][0]]);
       for (let i = 1; i < path.length; i++) {
-        const b = this.map.project([path[i][1], path[i][0]]), dx = b.x - a.x, dy = b.y - a.y;
-        const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1))), away = Math.hypot(a.x + t * dx - point.x, a.y + t * dy - point.y);
-        if (away < best) { best = away; spot = [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * t, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * t]; }
-        a = b;
+        const b = this.map.project([path[i][1], path[i][0]]), dx = b.x - a.x, dy = b.y - a.y, long = Math.hypot(dx, dy) || 1, d = meters(path[i - 1], path[i]);
+        const x = point.x - a.x + (off * dy) / long, y = point.y - a.y - (off * dx) / long; // as if the pass weren't moved aside
+        const t = Math.max(0, Math.min(1, (x * dx + y * dy) / (long * long))), away = Math.hypot(t * dx - x, t * dy - y);
+        if (away < best) { best = away; spot = [...between(path[i - 1], path[i], t), along + d * t]; }
+        a = b; along += d;
       }
     }
     return spot;

@@ -25,6 +25,7 @@ export const ICONS = {
   lights: "M8.5 3h7v18h-7zM12 7.5h.01M12 12h.01M12 16.5h.01",
   alert: "M12 4 2.5 20h19zM12 10v4.5M12 17h.01",
   edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  turn: "M8 20V10a5 5 0 0 1 10 0v8M14.5 14.5 18 18l3.5-3.5",
   undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
   loop: "M19 12a7 7 0 1 1-2.2-5.1M17.5 3v4.5H13",
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
