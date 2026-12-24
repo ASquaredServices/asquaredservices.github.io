@@ -136,6 +136,17 @@ export function buildGraph(ways) {
   return graph;
 }
 
+// Whether two corners are joined by a path no longer than `limit`. A sidewalk
+// on a bridge can be close to the road for a long way without joining it.
+function joined(graph, a, b, limit) {
+  const far = new Map([[a, 0]]);
+  for (const [u, so] of far) {
+    if (u === b) return true;
+    for (const [v, length] of graph.edges[u]) if (so + length <= limit && !far.has(v)) far.set(v, so + length);
+  }
+  return false;
+}
+
 export function nearest(graph, point, radius, count) {
   const found = [], reach = Math.ceil(radius / 80);
   const row = Math.floor(point[0] * 1000), column = Math.floor(point[1] * 1000);
@@ -151,7 +162,7 @@ export function nearest(graph, point, radius, count) {
   // Keep a spread of choices instead of several points on the same path.
   const picked = [];
   for (const f of found) {
-    if (picked.every((p) => meters(graph.nodes[p[0]], graph.nodes[f[0]]) > 12)) picked.push(f);
+    if (picked.every((p) => meters(graph.nodes[p[0]], graph.nodes[f[0]]) > 12 || !joined(graph, p[0], f[0], 30))) picked.push(f);
     if (picked.length === count) break;
   }
   return picked;

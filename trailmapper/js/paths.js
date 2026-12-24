@@ -184,7 +184,7 @@ export class Network {
     this.graph = { nodes: [], edges: [], cells: new Map() };
     this.tiles = new Map();
     this.spots = new Map(); // where each corner is, to join lines that meet
-    this.streets = { nodes: this.graph.nodes, cells: new Map() }; // only the corners on streets
+    this.streets = { ...this.graph, cells: new Map() }; // only the corners on streets
     this.searches = new Map();
     this.fetchTile = fetchTile;
   }
