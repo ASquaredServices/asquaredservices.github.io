@@ -6,13 +6,14 @@
   "done": false,
   "status": "check",
   "miles": 3.86,
-  "natureness": 75,
-  "onTrail": 65,
+  "natureness": 74,
+  "onTrail": 62,
   "inGreen": 52,
   "trees": 16,
   "highway": 4,
   "paved": 51,
   "lights": 5,
+  "rules": 2,
   "pros": [
     "Mostly trail",
     "Easy to follow",
@@ -25,7 +26,7 @@
     "No destination"
   ],
   "notes": "Through Everett to Malden on a trail that's fully separate from the road.",
-  "line": "{auaGb{xpLJSc@eBk@g@BUkAk@k@@?KgHeDkFwBgAm@yBiA}BkAiFuCm@c@_L{HgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzAqOtMc@LcSpPwElDwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDUpB",
-  "kinds": "0*7,2,0,1*2,0,1,0*4,2*4,3*13,2*8,3*9,2*2,3*7,2,3,0*3,1,0*4",
-  "levels": "3*7,1,3*2,2*4,4*3,1*45,2*6,3*2"
+  "line": "{auaGb{xpLJSc@eBk@g@?YgAg@k@@Y]yNkGcAk@}BkA}BkAiFuCw@k@uKsHgI_HaAe@q@~A|@~@@h@d@n@ZbBgB~EhEnDJv@xA`B?h@eB`D}AoAoBeCy@MqAuAiAFCi@Gm@W_@q@e@iKqM{Ao@[e@U_Aa@g@WQaADcAmAg@Sy@oCGgB{FqHuD}BqCi@gDDuD`AwJnCmCzAqOtMc@LcSpPwElDwC|AqFpAeHXBh@oLd@eEA_CEuJOgILKdDUpB",
+  "kinds": "0*8,1*2,0,1,0*4,2*4,3*13,2*8,3*9,2*2,3*7,2,3,0*3,1,0*4",
+  "levels": "3*9,2*4,4*3,1*45,2*6,3*2"
 }

@@ -1,17 +1,19 @@
 // Adding a run, fixing a route, and getting the result onto the site.
 
 import { CONFIG } from "../config.js";
-import { h, fill, icon, slugify } from "./util.js";
-import { Busy, meters, load, simplify, encodeLine, packKinds } from "./osm.js";
+import { h, fill, icon, slugify, askFirst } from "./util.js";
+import { Busy, meters, load, simplify, encodeLine, decodeLine, packKinds } from "./osm.js";
+import { RULES } from "./nature.js";
 import { Network } from "./paths.js";
 import { Route, NEAR_LOOP, stretchOf, without } from "./route.js";
 import { mistakes } from "./twice.js";
-import { saveLocal, localEdits, sidePadding } from "./app.js";
+import { saveLocal, localEdits, bringBack, closedNote, sidePadding } from "./app.js";
+import { closedOn } from "./closures.js";
 import { ICONS } from "./icons.js";
-import { PROS, CONS } from "./tags.js";
+import { PROS, CONS, BY_CAR } from "./tags.js";
 
-const ORDER = ["name", "area", "start", "finish", "done", "status", "alert", "check", "miles", "natureness", "onTrail", "inGreen", "trees", "highway", "paved", "lights", "pros", "cons", "notes", "points", "line", "kinds", "levels"];
-const MEASURED = ["miles", "natureness", "onTrail", "inGreen", "trees", "highway", "paved", "lights"];
+const ORDER = ["name", "area", "start", "finish", "done", "status", "alert", "check", "miles", "natureness", "onTrail", "inGreen", "trees", "highway", "paved", "lights", "rules", "pros", "cons", "notes", "points", "line", "kinds", "levels"];
+const MEASURED = ["miles", "natureness", "onTrail", "inGreen", "trees", "highway", "paved", "lights", "rules"];
 
 // The text of a run's file, laid out so it's easy to edit by hand.
 export function runFile(run) {
@@ -53,7 +55,17 @@ export function openEditor({ card, map, run, taken, done }) {
   const text = (key, label, props = {}) => h("label", {}, h("span", {}, label), h(props.rows ? "textarea" : "input", { name: key, value: run?.[key] ?? "", autocomplete: "off", ...props }));
   const chosen = { pros: new Set(run?.pros), cons: new Set(run?.cons) };
   const chips = (key, label, pictures) => h("fieldset", { className: "chips " + key }, h("legend", {}, label), [...new Set([...Object.keys(pictures), ...chosen[key]])].map((t) =>
-    h("button", { type: "button", "aria-pressed": String(chosen[key].has(t)), onclick: (e) => { if (!chosen[key].delete(t)) chosen[key].add(t); e.currentTarget.setAttribute("aria-pressed", String(chosen[key].has(t))); } }, icon(pictures[t] || ICONS.plus, 14), t)));
+    h("button", { type: "button", "aria-pressed": String(chosen[key].has(t)), onclick: (e) => { if (t === BY_CAR) car = null; if (!chosen[key].delete(t)) chosen[key].add(t); e.currentTarget.setAttribute("aria-pressed", String(chosen[key].has(t))); } }, icon(pictures[t] || ICONS.plus, 14), t)));
+
+  // Someone who drives has to end up where they parked. So a new run gets this
+  // tag when it's a loop, unless they've picked or dropped it themselves.
+  let car = run ? null : false;
+  function tagLoop() {
+    if (car === null || car === route.loop) return;
+    car = route.loop;
+    chosen.pros[car ? "add" : "delete"](BY_CAR);
+    [...form.querySelectorAll(".pros button")].find((b) => b.textContent === BY_CAR)?.setAttribute("aria-pressed", String(car));
+  }
 
   const status = h("div", { className: "route" });
   const ends = h("div", { className: "pair" }, text("start", "Start"), text("finish", "Finish")); // a loop's depend on where home is
@@ -68,11 +80,18 @@ export function openEditor({ card, map, run, taken, done }) {
     chips("pros", "Pros", PROS), chips("cons", "Cons", CONS),
     text("alert", "Heads-up, like a closed path"),
     h("label", { className: "switch" }, h("input", { type: "checkbox", name: "done", checked: !!run?.done }), h("span", {}, "Done this run")),
-    h("div", { className: "bar" }, h("button", { type: "button", onclick: () => close() }, "Cancel"), asNew, submit));
+    h("div", { className: "bar" }, h("button", { type: "button", onclick: leave }, "Cancel"), asNew, submit));
   form.elements.name.addEventListener("input", naming);
   card.dataset.slug = "";
-  fill(card, h("header", {}, h("h2", {}, run ? run.name : "Add a run"), h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: () => close() }, icon(ICONS.close))), form);
+  fill(card, h("header", {}, h("h2", {}, run ? run.name : "Add a run"), h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: leave }, icon(ICONS.close))), form);
   card.scrollTop = 0;
+  const written = () => JSON.stringify([...form.elements].filter((e) => e.name).map((e) => (e.type === "checkbox" ? e.checked : e.value)).concat([...chosen.pros].sort(), "/", [...chosen.cons].sort())), before = written();
+
+  // Asks before throwing changes away, if there are any.
+  function leave() {
+    if (!past.length && written() === before) return close();
+    askFirst(card, { text: "Throw away your changes?", no: "Keep editing", yes: "Throw away", act: () => close() });
+  }
 
   // A new name may mean a new run, so then that's the main button, and the one
   // that Enter presses.
@@ -139,7 +158,7 @@ export function openEditor({ card, map, run, taken, done }) {
   function score(wait = 1200) {
     clearTimeout(timer);
     wanted = null; waiting = "";
-    if (scores || !route.found || (untouched && run.natureness !== null)) return;
+    if (scores || !route.found || (untouched && run.rules === RULES)) return;
     waiting = "Scoring"; show();
     timer = setTimeout(async () => {
       wanted = route.path();
@@ -150,7 +169,7 @@ export function openEditor({ card, map, run, taken, done }) {
         let found = null;
         try { found = await scoreLine(path, () => {}); } catch (error) { if (!(error instanceof Busy)) console.warn("No scores:", error.message); }
         if (wanted !== path) continue;
-        wanted = null; waiting = found ? "" : "The scoring service is busy. You can save now, and it's scored next time you open Edit.";
+        wanted = null; waiting = found ? "" : "The scoring service is busy. You can save now, and it's scored when there's room.";
         if (found && saved) rescore(saved, path, found);
         else if (!closed) { scores = found; show(); }
       }
@@ -161,16 +180,21 @@ export function openEditor({ card, map, run, taken, done }) {
   // Only the points people made themselves are shown, and the two ends.
   function draw() {
     if (held) return; // a point is being dragged
-    pins.forEach((p) => p.remove());
+    pins.forEach((p) => map.unstick(p));
+    map.draft(scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.drawn());
+    // The scored line can be a few steps off the one the points were made on,
+    // so each point goes where it is on the line that's shown.
+    const marks = route.marks, stretch = scores ? length(scores.line) / (length(route.path()) || 1) : 1;
     const loop = route.loop, last = route.points.length - 1;
     pins = route.points.slice(0, loop ? last : undefined).map((p, i) => {
       const end = p.lost ? " lost" : i === 0 ? (loop ? " loop" : " first") : i === last ? " last" : "";
       const dot = h("div", { className: "dot" + end, title: (p.lost ? "Too far from any path. " : "") + `Drag to move. ${DELETE} to delete.` });
       dot.addEventListener("click", (e) => e.stopPropagation());
       dot.addEventListener("dblclick", (e) => { e.stopPropagation(); if (TOUCH) remove(i); });
-      return map.pin(p.at, dot, { start: () => { held = true; }, move: (to) => preview((r) => r.move(i, to)), drop: (to) => { held = false; change((r) => r.move(i, to)); } });
+      const pin = map.pin(p.at, dot, { start: () => { held = true; }, move: (to) => preview((r) => r.move(i, to)), drop: (to) => { held = false; change((r) => r.move(i, to)); } });
+      map.stick(pin, (!p.lost && map.onLine(map.drafted, p.at, marks[i] * stretch)) || p);
+      return pin;
     });
-    map.draft(scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.drawn());
   }
 
   function remove(i) {
@@ -214,6 +238,7 @@ export function openEditor({ card, map, run, taken, done }) {
     const figure = (picture, value, label) => h("span", { title: label }, icon(picture, 16), h("b", {}, value));
     const whole = route.found && !busy ? (scores ? [{ path: scores.line, kinds: scores.kinds, levels: scores.levels }] : route.drawn()) : [], turns = whole.length === 1 ? mistakes(whole[0].path) : [];
     submit.disabled = route.bad || !!busy;
+    tagLoop();
     if (asNew) asNew.disabled = submit.disabled;
     ends.hidden = route.loop;
     fill(status,
@@ -222,6 +247,7 @@ export function openEditor({ card, map, run, taken, done }) {
           numbers && numbers.natureness !== null ? figure(ICONS.leaf, String(numbers.natureness), "Natureness") : waiting === "Scoring" && h("span", { className: "busy" }, waiting)),
       problem && [h("p", { className: "bad" }, problem), h("button", { type: "button", onclick: settle }, "Try again")],
       route.bad && h("p", { className: "bad" }, "The red part can't be reached on foot. Move or remove its point to save."),
+      route.found && !busy && closedOn(path).map(closedNote),
       waiting && waiting !== "Scoring" && h("p", { className: "hint" }, waiting),
       !busy && !many && h("p", {}, "Click along the route on the map, or open a GPX file."),
       // Going back the same way may be a slip. Points of a new run can be deleted.
@@ -293,7 +319,7 @@ export function openEditor({ card, map, run, taken, done }) {
     letGo?.();
     map.map.getContainer().removeEventListener("contextmenu", menu);
     removeEventListener("keydown", keys);
-    pins.forEach((p) => p.remove());
+    pins.forEach((p) => map.unstick(p));
     map.draft(null);
     map.pick(null);
     done(slug);
@@ -306,11 +332,23 @@ export function openEditor({ card, map, run, taken, done }) {
   settle();
 }
 
-// Adds scores to a run that was saved before they were in, unless its route
-// has changed since.
+// Scores the runs in this browser that were saved before their scores were in, or
+// with older rules. They go one at a time, because everyone shares the service.
+export async function catchUp() {
+  for (const [slug, file] of Object.entries(localEdits())) {
+    if (!file.kinds || file.rules === RULES) continue;
+    const path = decodeLine(file.line);
+    try { rescore(slug, path, await scoreLine(path, () => {})); } catch (error) {
+      if (error instanceof Busy) return; // next time the page is opened
+      console.warn("No scores:", slug, error.message);
+    }
+  }
+}
+
+// Puts scores on a saved run, unless its route has changed since.
 function rescore(slug, path, found) {
   const file = localEdits()[slug];
-  if (file && file.natureness === undefined && file.line === encodeLine(path)) saveLocal(slug, { ...file, ...measured(found), ...drawn(found) });
+  if (file && file.rules !== RULES && file.line === encodeLine(path)) saveLocal(slug, { ...file, ...measured(found), ...drawn(found) });
 }
 
 // ---------------------------------------------------------- Publishing
@@ -318,9 +356,14 @@ function rescore(slug, path, found) {
 // Changes are kept in this browser until someone puts them on GitHub. They all
 // go in one file, runs/index.json, so it's one copy and one paste every time.
 
-export function openPublish({ card, index, checked, edits, done }) {
+export function openPublish({ card, index, checked, edits, removed, done }) {
   const file = [CONFIG.folder, "runs/index.json"].filter(Boolean).join("/");
-  const all = { ...index, confirmed: [...new Set([...index.confirmed, ...checked])], edits: { ...index.edits, ...edits } };
+  const gone = new Set(removed.map(([slug]) => slug)), left = (slugs) => [...new Set(slugs)].filter((slug) => !gone.has(slug));
+  const all = {
+    ...index, runs: left(index.runs), confirmed: left([...index.confirmed, ...checked]),
+    edits: Object.fromEntries(Object.entries({ ...index.edits, ...edits }).filter(([slug]) => !gone.has(slug))),
+    removed: [...new Set([...index.removed, ...gone])],
+  };
   const content = JSON.stringify(all, null, 1) + "\n";
   const said = h("span", {}, "Copy"), see = h("details", {}, h("summary", {}, "See the text"), h("pre", {}, content));
   const copy = async () => {
@@ -332,11 +375,12 @@ export function openPublish({ card, index, checked, edits, done }) {
   card.hidden = false;
   card.dataset.slug = "";
   fill(card,
-    h("header", {}, h("h2", {}, "Publish"), h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: done }, icon(ICONS.close))),
+    h("header", {}, h("h2", {}, "Publish"), h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: () => done() }, icon(ICONS.close))),
     h("p", {}, "Your changes are only in this browser. These steps put all of them on the site for everyone."),
     h("ul", { className: "changes" },
       checked.length > 0 && h("li", {}, icon(ICONS.check, 15), checked.length === 1 ? "1 route checked" : checked.length + " routes checked"),
-      names.map((n) => h("li", {}, icon(ICONS.edit, 15), n))),
+      names.map((n) => h("li", {}, icon(ICONS.edit, 15), n)),
+      removed.map(([slug, name]) => h("li", {}, icon(ICONS.trash, 15), name, h("button", { type: "button", className: "text", onclick: () => { bringBack(slug); done(slug); } }, "Undo")))),
     h("ol", { className: "how" },
       h("li", {}, h("b", {}, "Copy the changes."), h("button", { type: "button", className: "main", onclick: copy }, icon(ICONS.copy, 16), said)),
       h("li", {}, h("b", {}, "Open the file on GitHub"), " and sign in if it asks.", h("a", { className: "main", href: `https://github.com/${CONFIG.repo}/edit/${CONFIG.branch}/${file}`, target: "_blank", rel: "noopener noreferrer" }, icon(ICONS.out, 16), "Open GitHub")),
@@ -345,6 +389,6 @@ export function openPublish({ card, index, checked, edits, done }) {
       h("li", {}, h("b", {}, "Wait two minutes, then reload this page."), " When the \"not published\" line at the bottom of the list is gone, everyone can see your changes.")),
     h("p", { className: "hint" }, "If GitHub says you need to fork the repository, your account can't edit the site yet. Ask its owner to add you as a collaborator."),
     see,
-    h("div", { className: "bar" }, h("button", { type: "button", onclick: done }, "Close")));
+    h("div", { className: "bar" }, h("button", { type: "button", onclick: () => done() }, "Close")));
   card.scrollTop = 0;
 }

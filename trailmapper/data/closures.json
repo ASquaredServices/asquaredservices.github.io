@@ -1,0 +1,29 @@
+{
+  "checked": "2026-12-24",
+  "closures": [
+    {
+      "name": "The river path from Eliot Bridge to JFK Street",
+      "back": "fall 2027",
+      "until": "2027-12-21",
+      "near": 25,
+      "line": "airaGzfbqLAVaBbC_D~@}Az@{ChCuDfFmA|B_C~Fs@xEGdFJpBv@nEl@tAdBbC",
+      "source": "https://www.mass.gov/info-details/memorial-drive-greenway-improvements-phase-iii"
+    },
+    {
+      "name": "The path through Draw Seven Park",
+      "back": "spring 2027",
+      "until": "2027-06-21",
+      "near": 15,
+      "line": "}uvaGz{xpLU^oCh@oBfAiALcH|CKV",
+      "source": "https://www.mass.gov/info-details/draw-seven-park-renovations-project"
+    },
+    {
+      "name": "The path along Shore Drive",
+      "back": "spring 2027",
+      "until": "2027-06-21",
+      "near": 8,
+      "line": "u|waG|s{pLoCwHe@iCKyAJm@tD}H",
+      "source": "https://www.mass.gov/advisory/dcr-traffic-advisory-blessing-of-the-bay-park"
+    }
+  ]
+}

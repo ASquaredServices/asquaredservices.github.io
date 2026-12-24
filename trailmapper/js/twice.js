@@ -87,8 +87,9 @@ export function sideBySide(parts) {
 }
 
 // The places where a route turns around and goes back the way it came: where
-// that is, how far back it goes, whether it's on the very `same` path, and which
-// stretch, in meters from the start, can be left out without breaking the route.
+// that is, which way it was going (`x` east and `y` north), how far back it
+// goes, whether it's on the very `same` path, and which stretch, in meters from
+// the start, can be left out without breaking the route.
 export function turnsBack(path) {
   const { spots, length } = walk([path]), out = [], gap = (a, b) => meters(spots[a].at, spots[b].at);
   const sideways = ({ at: p, x, y }, { at: q }) => Math.abs((q[1] - p[1]) * Math.cos((p[0] * Math.PI) / 180) * y - (q[0] - p[0]) * x) * 111195;
@@ -112,7 +113,7 @@ export function turnsBack(path) {
     const same = exact * STEP >= ARM && exact > pairs.length * 0.6;
     [a, b] = same ? pairs[exact - 1] : pairs.slice(-5).reduce((best, p) => (p[2] <= best[2] + 0.5 ? p : best));
     const back = (spots[b].s - spots[a].s) / 2;
-    if (back >= ARM) out.push({ at: spots[i].at, back, same, from: a === 0 ? 0 : spots[a].s, to: b === spots.length - 1 ? length : spots[b].s });
+    if (back >= ARM) out.push({ at: spots[i].at, x: spots[i - 2].x, y: spots[i - 2].y, back, same, from: a === 0 ? 0 : spots[a].s, to: b === spots.length - 1 ? length : spots[b].s });
   }
   return out;
 }
@@ -124,4 +125,18 @@ export function mistakes(path) {
   const length = path.slice(1).reduce((sum, p, i) => sum + meters(path[i], p), 0), out = [];
   for (const turn of turnsBack(path)) if (turn.same && turn.to - turn.from < length * 0.5 && !out.some((t) => turn.from < t.to && t.from < turn.to)) out.push(turn);
   return out;
+}
+
+const SPUR = 250; // a shorter one, in meters, is only a detour
+
+// The corners of a loop where a long spur has its tip. An out-and-back has two,
+// one at each end. The tip can also be where the line starts.
+export function spurs(path) {
+  const half = path.length >> 1, round = [...path.slice(half, -1), ...path.slice(0, half + 1)], out = new Set();
+  for (const tip of [...turnsBack(path), ...turnsBack(round)]) {
+    if (tip.back < SPUR) continue;
+    const away = path.slice(0, -1).map((p) => meters(p, tip.at)), i = away.indexOf(Math.min(...away));
+    if (![...out].some((k) => meters(path[k], path[i]) < SPUR)) out.add(i);
+  }
+  return [...out];
 }

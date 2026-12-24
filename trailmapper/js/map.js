@@ -5,7 +5,8 @@ import * as maplibre from "../vendor/maplibre-gl.mjs";
 import { CONFIG } from "../config.js";
 import { h, fill, icon } from "./util.js";
 import { ICONS } from "./icons.js";
-import { meters, between } from "./osm.js";
+import { meters, between, project } from "./osm.js";
+import { closedOn } from "./closures.js";
 import { sideBySide, turnsBack } from "./twice.js";
 
 export const INK = {
@@ -43,6 +44,7 @@ function shift(lane, zoom) {
   const [[from, low], [to, high]] = [APART[k - 1], APART[k]];
   return (lane - 0.5) * (low + ((high - low) * (1.5 ** (zoom - from) - 1)) / (1.5 ** (to - from) - 1));
 }
+const NEAR = 60; // how far a point can be from the line it belongs to, in meters
 const PLACES = ["neighborhoods", "towns"];
 const START = "#23b45d", FINISH = "#e0362c";
 
@@ -120,8 +122,8 @@ function runLayers(ink, others, faded) {
     { id: "area-edge", type: "line", source: "area", paint: { "line-color": ink.area, "line-width": 1.2, "line-opacity": 0.45, "line-dasharray": [3, 3] } },
     { id: "runs-edge", type: "line", source: "parts", layout: ROUND, paint: { "line-color": ink.casing, "line-width": wide(6, 11), ...beside } },
     { id: "runs-line", type: "line", source: "parts", layout: ROUND, paint: { "line-color": color, "line-width": wide(3.4, 6.5), ...beside } },
-    { id: "draft-line", type: "line", source: "draft", filter: [">", ["get", "level"], 0], layout: ROUND, paint: { "line-color": color, "line-width": 5, ...beside } },
-    { id: "draft-rough", type: "line", source: "draft", filter: ["<", ["get", "level"], 1], layout: ROUND, paint: { "line-color": color, "line-width": 3.5, "line-dasharray": [0.6, 1.8] } },
+    { id: "draft-line", type: "line", source: "draft", filter: [">", ["get", "level"], 0], layout: ROUND, paint: { "line-color": color, "line-width": 3, ...beside } },
+    { id: "draft-rough", type: "line", source: "draft", filter: ["<", ["get", "level"], 1], layout: ROUND, paint: { "line-color": color, "line-width": 2.5, "line-dasharray": [0.6, 2] } },
   ];
 }
 
@@ -148,16 +150,18 @@ function arrows(id, source, beside) {
   };
 }
 
+const WAYS = Array.from({ length: 8 }, (_, i) => [Math.sin((i * Math.PI) / 4), -Math.cos((i * Math.PI) / 4)]); // north, northeast and so on
 const DOTS = { "icon-allow-overlap": true, "icon-ignore-placement": true };
 const topLayers = (ink) => [
   arrows("arrows", "route", false),
   arrows("arrows-beside", "route", true),
   arrows("draft-arrows", "draft", true),
-  { id: "draft-turns", type: "symbol", source: "draft-turns", layout: { "icon-image": "end-turn", ...DOTS } },
+  // Just past the end of the line, because there's often a point there.
+  { id: "draft-turns", type: "symbol", source: "draft-turns", layout: { "icon-image": "end-turn", "icon-size": 0.75, "icon-offset": ["match", ["get", "way"], ...WAYS.flatMap(([x, y], i) => [i, ["literal", [x * 24, y * 24]]]), ["literal", [0, 0]]], ...DOTS } },
   { id: "runs-touch", type: "line", source: "runs", paint: { "line-width": 14, "line-opacity": 0 } },
   // Where a mouse can grab the line: on each pass as drawn, and on the path itself.
-  { id: "draft-touch", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0, "line-offset": LANES } },
-  { id: "draft-touch-path", type: "line", source: "draft", paint: { "line-width": 22, "line-opacity": 0 } },
+  { id: "draft-touch", type: "line", source: "draft", paint: { "line-width": 18, "line-opacity": 0, "line-offset": LANES } },
+  { id: "draft-touch-path", type: "line", source: "draft", paint: { "line-width": 18, "line-opacity": 0 } },
   { id: "ends-dot", type: "symbol", source: "ends", layout: { "icon-image": ["concat", "end-", ["get", "end"]], ...DOTS } },
   { id: "ends-name", type: "symbol", source: "ends", layout: { "text-field": ["get", "name"], "text-font": ["Overpass"], "text-size": 13, "text-anchor": "bottom", "text-offset": [0, -0.95], "text-allow-overlap": true }, paint: { "text-color": ink.ends, "text-halo-color": ink.halo, "text-halo-width": 2 } },
 ];
@@ -194,10 +198,19 @@ function turnSign() {
   return pen.getImageData(0, 0, 48, 48);
 }
 
+// The sign where a path is closed.
+function closedSign() {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 48, height: 48 }), pen = canvas.getContext("2d");
+  for (const [radius, color] of [[21, "#1a1c1fcc"], [19, "#ffffff"], [15.5, "#c8362b"]]) { pen.beginPath(); pen.arc(24, 24, radius, 0, 2 * Math.PI); pen.fillStyle = color; pen.fill(); }
+  pen.fillStyle = "#ffffff";
+  pen.fillRect(15, 21, 18, 6);
+  return pen.getImageData(0, 0, 48, 48);
+}
+
 const collection = (features = []) => ({ type: "FeatureCollection", features });
 const flip = (line) => line.map((p) => [p[1], p[0]]);
 const feature = (geometry, properties, id) => ({ type: "Feature", id, geometry, properties });
-const point = (p, name, end) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, end });
+const point = (p, name, end, way) => feature({ type: "Point", coordinates: [p[1], p[0]] }, { name, end, way });
 const line = (path, properties, id) => feature({ type: "LineString", coordinates: flip(path) }, properties, id);
 
 // A path cut wherever its color changes. The levels go from 1, a trail, to 4,
@@ -217,6 +230,20 @@ function circle([lat, lon], radius) {
   return feature({ type: "Polygon", coordinates: [ring] }, {});
 }
 
+// The places on a line that are a whole number of miles from its start. The last
+// one is left out when it's at the finish. `parts` is a line cut into lanes.
+const MILE = 1609.344;
+export function mileMarks(parts) {
+  const out = [];
+  let s = 0;
+  for (const { path, lane } of parts) for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i], d = meters(a, b);
+    for (let mile = out.length + 1; mile * MILE <= s + d && d; mile++) out.push({ mile, at: between(a, b, (mile * MILE - s) / d), lane, from: a, to: b });
+    s += d;
+  }
+  return out.filter((m) => s - m.mile * MILE > 80);
+}
+
 export class RunMap {
   constructor(container, { theme, others, metro }, handlers) {
     this.theme = theme;
@@ -229,6 +256,10 @@ export class RunMap {
     this.picking = null;
     this.cursor = "";
     this.drafted = [];
+    this.stuck = new Map(); // markers that sit on a line, and where
+    this.marks = []; // the mile markers
+    this.chosen = []; // the chosen run, cut into lanes
+    this.ends = [];
     this.map = new maplibre.Map({
       container, center: [-71.09, 42.365], zoom: 10.6, minZoom: 8, maxZoom: 18,
       style: {
@@ -236,7 +267,7 @@ export class RunMap {
         sources: {
           base: {
             type: "vector", url: CONFIG.tiles,
-            attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+            attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> Heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>',
           },
         },
         layers: baseLayers(INK[theme], others),
@@ -247,6 +278,7 @@ export class RunMap {
     this.map.addControl(new maplibre.AttributionControl({ compact: true }), "bottom-right");
     this.map.addControl(this.buttons(), "bottom-right");
     this.map.on("error", (event) => { if (!this.warned && /Failed to fetch|AJAXError|NetworkError/i.test(event.error?.message || "")) { this.warned = true; handlers.onStuck(); } });
+    this.map.on("zoom", () => this.settle());
     this.ready = new Promise((resolve) => {
       let began = false;
       const begin = () => { if (!began && this.map.style?._loaded) { began = true; this.addRuns(); resolve(); } };
@@ -261,6 +293,7 @@ export class RunMap {
     map.addImage("arrow", arrow(ink), { pixelRatio: 2 });
     for (const [end, ...colors] of [["start", START], ["finish", FINISH], ["loop", START, FINISH]]) map.addImage("end-" + end, endDot(...colors), { pixelRatio: 2 });
     map.addImage("end-turn", turnSign(), { pixelRatio: 2 });
+    map.addImage("end-closed", closedSign(), { pixelRatio: 2 });
     for (const layer of runLayers(ink, this.others, false)) map.addLayer(layer, "water-names");
     for (const layer of metroLayers(ink, [])) map.addLayer(layer, "all-runs");
     this.showMetro(this.metro);
@@ -396,8 +429,11 @@ export class RunMap {
       const whole = shown.map((r) => [{ path: r.path, kinds: r.kindList, levels: r.levelList }]), passes = chosen ? [sideBySide(whole[0])] : whole;
       this.map.getSource("parts").setData(collection(passes.flatMap((parts, i) => parts.flatMap((p) => byLevel(p, { slug: shown[i].slug, one: !!chosen, lane: p.lane || 0 }, i)))));
       this.map.getSource("route").setData(collection(chosen ? passes[0].map((p) => line(p.path, { lane: p.lane })) : []));
-      this.map.getSource("ends").setData(collection(!chosen ? [] : [...turnsBack(chosen.path).map((t) => point(t.at, "", "turn")),
+      this.map.getSource("ends").setData(collection(!chosen ? [] : [...turnsBack(chosen.path).map((t) => point(t.at, "", "turn")), ...closedOn(chosen.path).map((c) => point(c.middle, "", "closed")),
         ...(chosen.loop ? [point(chosen.path[0], "Start/finish", "loop")] : [point(chosen.path[0], "Start", "start"), point(chosen.path[chosen.path.length - 1], "Finish", "finish")])]));
+      this.chosen = chosen ? passes[0] : [];
+      this.here(null);
+      this.showMiles();
     }
     shown.forEach((r, i) => this.map.setFeatureState({ source: "parts", id: i }, { hover: r.slug === hover }));
     this.runs.forEach((r, i) => this.map.setFeatureState({ source: "runs", id: i }, { hover: r.slug === hover }));
@@ -422,10 +458,80 @@ export class RunMap {
     const marker = new maplibre.Marker({ element, draggable: !!drop }).setLngLat([place[1], place[0]]).addTo(this.map);
     const at = () => { const { lat, lng } = marker.getLngLat(); return [lat, lng]; };
     if (!drop) return marker;
+    let to = null;
     marker.on("dragstart", () => { this.dragging = true; start?.(); });
-    marker.on("drag", () => move?.(at()));
-    marker.on("dragend", () => { this.dragging = false; this.justDropped = Date.now(); drop(at()); });
+    marker.on("drag", () => {
+      to = at();
+      if (!move) return;
+      if (this.held?.spot) this.stick(marker, this.held.spot); // until the line has caught up
+      this.held = { ...this.held, marker, at: to };
+      move(to);
+    });
+    marker.on("dragend", () => { this.dragging = false; this.held = null; this.justDropped = Date.now(); drop(to || at()); });
     return marker;
+  }
+
+  // Keeps a marker on a line, on the side where its pass is drawn. `spot` has
+  // the place `at`, its `lane`, and the two ends of the stretch it's on.
+  stick(marker, spot) {
+    this.stuck.set(marker, spot);
+    marker.setLngLat([spot.at[1], spot.at[0]]);
+    this.aside(marker, spot);
+  }
+
+  aside(marker, { at, lane, from, to }) {
+    const off = shift(lane, this.map.getZoom()), x = (to?.[1] - from?.[1]) * Math.cos((at[0] * Math.PI) / 180), y = from?.[0] - to?.[0], long = Math.hypot(x, y);
+    marker.setOffset(off && long ? [(-y / long) * off, (x / long) * off] : [0, 0]);
+  }
+
+  unstick(marker) { this.stuck.delete(marker); marker.remove(); }
+
+  // After zooming, passes are farther apart, and there may be room for more
+  // mile markers.
+  settle() {
+    for (const [marker, spot] of this.stuck) if (spot.lane) this.aside(marker, spot);
+    const taken = this.ends.map((p) => [this.map.project([p[1], p[0]]), this.drafted.length ? 14 : 19]);
+    for (const { marker, spot } of this.marks) {
+      const p = this.map.project([spot.at[1], spot.at[0]]).add(marker.getOffset()), free = taken.every(([q, room]) => p.dist(q) > room);
+      marker.getElement().hidden = !free;
+      if (free) taken.push([p, 17]);
+    }
+  }
+
+  // Numbers each mile of the line being edited, or else of the chosen run.
+  showMiles() {
+    const parts = this.drafted.length ? this.drafted : this.chosen, spots = mileMarks(parts);
+    while (this.marks.length > spots.length) this.unstick(this.marks.pop().marker);
+    spots.forEach((spot, i) => {
+      if (!this.marks[i]) {
+        const element = h("div", { className: "mile", "aria-hidden": "true" }, String(spot.mile));
+        this.marks.push({ marker: new maplibre.Marker({ element }).setLngLat([spot.at[1], spot.at[0]]).addTo(this.map) });
+      }
+      this.marks[i].spot = spot;
+      this.stick(this.marks[i].marker, spot);
+    });
+    this.ends = parts.length ? [parts[0].path[0], parts[parts.length - 1].path.at(-1)] : []; // they have a sign of their own
+    this.settle();
+  }
+
+  // Shows a place on the chosen run, for as long as there is one.
+  here(at, along) {
+    if (!at) { if (this.shownHere) this.unstick(this.shownHere); this.shownHere = null; return; }
+    this.shownHere ||= this.pin(at, h("div", { className: "dot new" }));
+    this.stick(this.shownHere, this.onLine(this.chosen, at, along) || { at });
+  }
+
+  // Where a place is on a line that's cut into lanes, or null if it isn't near
+  // it. `along` tells which pass is meant, in meters from the start.
+  onLine(parts, at, along) {
+    let best = Infinity, spot = null, s = 0;
+    for (const { path, lane, bad } of parts) for (let i = 1; i < path.length; i++) {
+      const from = path[i - 1], to = path[i], t = project(at, from, to), place = between(from, to, t), d = meters(from, to), away = meters(at, place);
+      const off = away + (along === undefined ? 0 : Math.abs(s + d * t - along) / 20);
+      if (away < NEAR && off < best && (!bad || away < 1)) { best = off; spot = { at: place, lane, from, to }; }
+      s += d;
+    }
+    return spot;
   }
 
   // While `handler` is set, clicks go to it instead of choosing runs.
@@ -441,7 +547,13 @@ export class RunMap {
     this.drafted = sideBySide((parts || []).filter((p) => p.path?.length > 1));
     if (!this.dragging) this.letGo?.(); // the line may have moved from under the dot
     this.map.getSource("draft").setData(collection(this.drafted.flatMap((p) => byLevel(p, { lane: p.lane }))));
-    this.map.getSource("draft-turns").setData(collection(turnsBack(this.drafted.flatMap((p, i) => p.path.slice(i ? 1 : 0))).map((t) => point(t.at, "", "turn"))));
+    this.map.getSource("draft-turns").setData(collection(turnsBack(this.drafted.flatMap((p, i) => p.path.slice(i ? 1 : 0))).map((t) => point(t.at, "", "turn", (Math.round((Math.atan2(t.x, t.y) * 4) / Math.PI) + 8) % 8))));
+    if (this.held) {
+      // What's being dragged stays on the line, not under the mouse.
+      this.held.spot = this.onLine(this.drafted, this.held.at) || { at: this.held.at };
+      this.stick(this.held.marker, this.held.spot);
+    }
+    this.showMiles();
   }
 
   // The spot on the line being edited that's under the mouse or finger, if any,
@@ -470,9 +582,10 @@ export class RunMap {
     const map = this.map, canvas = map.getCanvas();
     let from = null, last = null, dot = null, began = null;
     const show = (at) => {
-      if (!at) { dot?.remove(); dot = null; return; }
-      dot ||= this.pin(at, Object.assign(document.createElement("div"), { className: "dot new" }));
-      dot.setLngLat([at[1], at[0]]);
+      if (!at) { if (dot) this.unstick(dot); dot = null; return; }
+      dot ||= this.pin(at, h("div", { className: "dot new" }));
+      this.stick(dot, this.onLine(this.drafted, at, at[2]) || { at });
+      if (last) this.held = { marker: dot, at };
     };
     this.letGo = () => show(null);
     const move = (event) => {
@@ -487,7 +600,7 @@ export class RunMap {
       const pulled = last && [from, last];
       map.off("mousemove", move); map.off("touchmove", move);
       from = last = null;
-      this.dragging = false;
+      this.dragging = false; this.held = null;
       show(null);
       canvas.style.cursor = this.cursor;
       if (pulled) { this.justDropped = Date.now(); drop(...pulled); }

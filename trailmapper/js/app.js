@@ -1,14 +1,17 @@
 // Trailmapper: loads the runs, works out trips, and draws the list and cards.
 
 import { CONFIG } from "../config.js";
-import { h, fill, refill, icon, store, duration, clock, runTime, paceFor, paceText } from "./util.js";
+import { h, fill, refill, icon, askFirst, store, duration, clock, runTime, paceFor, paceText } from "./util.js";
 import { meters, decodeLine, unpackKinds, lineIndex, spaced } from "./osm.js";
 import { Transit, turnedAround, DAYS } from "./transit.js";
 import { RunMap } from "./map.js";
+import { spurs } from "./twice.js";
+import { profile, graph } from "./hills.js";
 import { ICONS } from "./icons.js";
 import { PROS, CONS, current } from "./tags.js";
 import { menuButton } from "./menu.js";
-import { openEditor, openPublish, runFile } from "./edit.js";
+import { closedOn, setClosures } from "./closures.js";
+import { catchUp, openEditor, openPublish, runFile } from "./edit.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,7 +20,7 @@ const LAST = 1410; // 11:30 pm
 const inOrder = (time, long = 180) => time && (time.to > time.from ? time : { from: Math.min(time.from, LAST - 30), to: Math.min(time.from + long, LAST) });
 
 export const state = {
-  runs: [], published: new Map(), index: { runs: [], confirmed: [], edits: {} }, chosen: null, hover: null,
+  runs: [], published: new Map(), index: { runs: [], confirmed: [], edits: {}, removed: [] }, chosen: null, hover: null,
   sort: ["total", "nature"].find((k) => k === store.get("sort")) || "miles", down: store.get("down", false),
   time: inOrder(store.get("time", null)), day: [6, 0].includes(new Date().getDay()) ? (new Date().getDay() ? 1 : 2) : 0,
   show: "all", home: store.get("home", null) || CONFIG.home, pace: store.get("pace", CONFIG.pace),
@@ -73,7 +76,7 @@ async function getJSON(url) {
   return response.json();
 }
 
-const getIndex = async () => ({ runs: [], confirmed: [], edits: {}, ...await getJSON("runs/index.json") });
+const getIndex = async () => ({ runs: [], confirmed: [], edits: {}, removed: [], ...await getJSON("runs/index.json") });
 
 async function loadRuns() {
   state.index = await getIndex();
@@ -95,7 +98,7 @@ async function loadRuns() {
       sessionStorage.setItem("trailmapper.files", JSON.stringify({ at: Date.now(), files: found }));
     } catch { return; }
   }
-  const extra = found.filter((f) => f.endsWith(".json") && f !== "index.json").map((f) => f.slice(0, -5)).filter((s) => !state.published.has(s));
+  const extra = found.filter((f) => f.endsWith(".json") && f !== "index.json").map((f) => f.slice(0, -5)).filter((s) => !state.published.has(s) && !state.index.removed.includes(s));
   if (extra.length) { await Promise.all(extra.map(load)); ready(); }
 }
 
@@ -109,8 +112,10 @@ export function rebuild() {
   const checked = store.get("checked", []).filter((slug) => !state.index.confirmed.includes(slug) && state.published.has(slug));
   store.set("checked", checked);
   const isChecked = (slug) => checked.includes(slug) || state.index.confirmed.includes(slug);
-  state.runs = [...state.published].filter(([slug]) => !edits[slug]).map(([slug, file]) => prepare(slug, file, false, isChecked(slug)))
-    .concat(Object.entries(edits).map(([slug, file]) => prepare(slug, file, true, false)))
+  const removed = store.get("removed", []).filter((slug) => state.published.has(slug));
+  store.set("removed", removed);
+  state.runs = [...state.published].filter(([slug]) => !edits[slug] && !removed.includes(slug)).map(([slug, file]) => prepare(slug, file, false, isChecked(slug)))
+    .concat(Object.entries(edits).map(([slug, file]) => prepare(slug, file, true, isChecked(slug) && file.line === state.published.get(slug)?.line)))
     .map((run) => (run.path && state.flipped.includes(run.slug) ? reversed(run) : run));
   if (map) map.setRuns(state.runs.filter((r) => r.path));
   plan();
@@ -131,6 +136,22 @@ export function dropLocal(slug) {
   rebuild();
 }
 
+function toggleDone(run) {
+  saveLocal(run.slug, { ...(localEdits()[run.slug] || state.published.get(run.slug)), done: !run.done });
+}
+
+// A published run stays on the site for everyone else until this is published.
+function removeRun(run) {
+  if (state.published.has(run.slug)) store.set("removed", [...store.get("removed", []), run.slug]);
+  dropLocal(run.slug);
+  choose(null);
+}
+
+export function bringBack(slug) {
+  store.set("removed", store.get("removed", []).filter((s) => s !== slug));
+  rebuild();
+}
+
 function flipRun(run) {
   state.flipped = run.flipped ? state.flipped.filter((s) => s !== run.slug) : [...state.flipped, run.slug];
   store.set("flipped", state.flipped);
@@ -138,13 +159,14 @@ function flipRun(run) {
 }
 
 // A loop can start anywhere, so it starts at the corner that's easiest to get
-// to from home and back.
+// to from home and back. One with a long spur starts at the tip of it, and an
+// out-and-back at one of its ends.
 function bestStart(run, going, coming) {
-  const { path } = run.filed, near = transit.near(path);
-  let best = Infinity, found = 0, since = Infinity;
+  const { path } = run.filed, near = transit.near(path), ends = spurs(path);
+  let best = Infinity, found = ends[0] ?? 0, since = Infinity;
   for (let i = 0; i < path.length - 1; i++) {
     since += i ? meters(path[i - 1], path[i]) : 0;
-    if (since < 80) continue;
+    if (ends.length ? !ends.includes(i) : since < 80) continue;
     since = 0;
     const there = transit.trip(going, path[i], near), back = transit.trip(coming, path[i], near);
     if (there && back && there.cost + back.cost < best - 0.5) { best = there.cost + back.cost; found = i; }
@@ -268,7 +290,8 @@ function row(run) {
       onclick: () => choose(run.slug),
       onmouseenter: () => hover(run.slug), onmouseleave: () => hover(null), onfocus: () => hover(run.slug), onblur: () => hover(null),
     },
-      h("span", { className: "run-name" }, run.name, run.done && h("span", { className: "tick", title: "Done" }, icon(ICONS.check, 14))),
+      h("span", { className: "run-name" }, run.name, run.done && h("span", { className: "tick", title: "Done" }, icon(ICONS.check, 14)),
+        run.path && closedOn(run.path).length > 0 && h("span", { className: "closed", title: "Part of it is closed" }, icon(ICONS.alert, 14))),
       h("span", { className: "run-figure" }, String(sort.text(run))),
       h("span", { className: "run-more" }, run.path
         ? Object.values(SORTS).filter((s) => s !== sort && s !== SORTS.nature).map((s) => h("span", { title: s.label }, icon(s.icon, 13), s.text(run)))
@@ -278,7 +301,7 @@ function row(run) {
 
 function drawList() {
   const { fits, over, unmapped } = arranged(), list = $("list"), scroll = list.querySelector(".runs")?.scrollTop || 0;
-  const unsaved = Object.keys(store.get("edits", {})).length + store.get("checked", []).length;
+  const unsaved = Object.keys(store.get("edits", {})).length + store.get("checked", []).length + store.get("removed", []).length;
   document.body.classList.toggle("list-open", state.open);
   document.body.classList.toggle("near", !!state.place);
   list.inert = state.editing; // one thing at a time
@@ -437,6 +460,28 @@ function shares(run) {
       h("div", { className: bad ? "worse" : "" }, h("span", {}, label), h("i", {}, h("i", { style: { width: n + "%" } })), h("b", {}, n + "%"))));
 }
 
+// The elevation graph, which appears once its heights are in. It's kept until
+// the run changes, so that it doesn't blink.
+let hill = null;
+function hills(run) {
+  if (!run.path || run.rough) return null;
+  const { path } = run, key = [run.slug, path.length, path[0], path[1], path[path.length - 1]].join();
+  if (hill?.key === key) return hill.box;
+  const box = h("section", { className: "elevation" });
+  hill = { key, box };
+  profile(path).then((found) => box.append(graph(found, (at, along) => map.here(at, along)))).catch((error) => {
+    console.warn("No elevation:", error.message);
+    box.remove();
+    if (hill?.box === box) hill = null;
+  });
+  return box;
+}
+
+// A warning about a closed path. Clicking it shows the closed part.
+export const closedNote = ({ text, part, source }) => h("p", { className: "alert" }, icon(ICONS.alert), h("span", {}, text, " ",
+  h("button", { type: "button", className: "text", onclick: () => map.fit(part, sidePadding()) }, "Show"), " ",
+  h("a", { href: source, target: "_blank", rel: "noopener" }, "Source")));
+
 function drawCard() {
   const card = $("card");
   if (state.editing) return;
@@ -453,6 +498,7 @@ function drawCard() {
       h("div", {}, h("h2", {}, run.name), run.area && h("p", {}, run.area)),
       h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: () => choose(null) }, icon(ICONS.close))),
     h("dl", { className: "facts" }, fact("miles"), fact("total"), fact("nature")),
+    closedOn(run.path || []).map(closedNote),
     run.alert && h("p", { className: "alert" }, icon(ICONS.alert), h("span", {}, run.alert)),
     run.notes && h("p", {}, run.notes),
     (run.pros?.length || run.cons?.length) ? h("section", { className: "sides" }, tags(run.pros, PROS, "pros", "Pros"), tags(run.cons, CONS, "cons", "Cons")) : null,
@@ -467,12 +513,17 @@ function drawCard() {
     run.path && h("section", { className: "trips" },
       tripView("there", "Getting there", run.there, home, first, (!run.loop && run.start) || "the start"),
       tripView("back", "Getting home", run.back, last, home, state.home.name)),
+    hills(run),
     shares(run),
-    run.local && h("p", { className: "unsaved" }, h("span", {}, "In this browser only"), h("button", { type: "button", className: "text", onclick: () => { dropLocal(run.slug); if (!state.published.has(run.slug)) choose(null); } }, state.published.has(run.slug) ? "Undo" : "Delete"), h("button", { type: "button", className: "text", onclick: publish }, "Publish")),
+    run.local && h("p", { className: "unsaved" }, h("span", {}, "In this browser only"), state.published.has(run.slug) && h("button", { type: "button", className: "text", onclick: () => dropLocal(run.slug) }, "Undo"), h("button", { type: "button", className: "text", onclick: publish }, "Publish")),
     bar("Run", [
       run.path && h("button", { type: "button", "aria-pressed": String(!!run.flipped), title: run.loop ? "Run it the other way around" : "Swap the start and finish", onclick: () => flipRun(run) }, icon(ICONS.flip, 16), "Flip", run.gain >= 3 && h("small", {}, `saves ${run.gain} min`)),
       h("button", { type: "button", onclick: () => edit(run) }, icon(ICONS.edit, 16), "Edit"),
       state.published.has(run.slug) && h("button", { type: "button", onclick: (e) => share(e.currentTarget) }, icon(ICONS.link, 16), "Copy link"),
+    ]),
+    bar("Your list", [
+      h("button", { type: "button", "aria-pressed": String(!!run.done), onclick: () => toggleDone(run) }, icon(ICONS.check, 16), "Done"),
+      h("button", { type: "button", onclick: () => askFirst(card, { text: `Delete ${run.name} forever?`, no: "Keep it", yes: "Delete", act: () => removeRun(run) }) }, icon(ICONS.trash, 16), "Delete"),
     ]),
   );
   card.scrollTop = scroll;
@@ -575,7 +626,8 @@ function edit(run) {
   $("card").hidden = false;
   draw();
   // The editor works on the run as it's filed, not flipped or turned.
-  openEditor({ card: $("card"), map, run: run && { ...run, ...run.filed }, taken: new Set(state.runs.map((r) => r.slug)), done: finishEdit });
+  const taken = new Set([...state.runs.map((r) => r.slug), ...state.published.keys(), ...state.index.removed]);
+  openEditor({ card: $("card"), map, run: run && { ...run, ...run.filed }, taken, done: finishEdit });
 }
 
 async function publish() {
@@ -586,7 +638,7 @@ async function publish() {
   document.body.classList.add("card-open");
   // Someone else may have published since this page loaded.
   try { state.index = await getIndex(); } catch { /* keep what we have */ }
-  openPublish({ card: $("card"), index: state.index, checked: store.get("checked", []), edits: store.get("edits", {}), done: () => finishEdit() });
+  openPublish({ card: $("card"), index: state.index, checked: store.get("checked", []), edits: store.get("edits", {}), removed: store.get("removed", []).map((slug) => [slug, state.published.get(slug)?.name || slug]), done: finishEdit });
 }
 
 function finishEdit(slug) {
@@ -621,7 +673,8 @@ async function start() {
   draw();
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !state.editing && !map.picking) { if (state.chosen) choose(null); else if (state.place) setPlace(null); } });
   addEventListener("hashchange", () => { const slug = location.hash.slice(1); if (!state.editing && slug !== (state.chosen || "")) choose(state.runs.some((r) => r.slug === slug) ? slug : null); });
-  await Promise.all([map.ready, getJSON("data/transit.json").then((d) => { transit = new Transit(d); }).catch((e) => console.warn("No travel times:", e.message))]);
+  await Promise.all([map.ready, getJSON("data/transit.json").then((d) => { transit = new Transit(d); }).catch((e) => console.warn("No travel times:", e.message)),
+    getJSON("data/closures.json").then((d) => setClosures(d)).catch((e) => console.warn("No closures:", e.message))]);
   placeHome();
   if (state.metro) switchMetro(true);
   try { await loadRuns(); } catch (error) {
@@ -630,6 +683,7 @@ async function start() {
     draw();
     return banner("The runs aren't loading. Check your connection and try again.", () => location.reload(), "Try again");
   }
+  setTimeout(catchUp, 5000);
   getJSON("data/trails.json").then((d) => map.addTrails(otherTrails(d.lines.map((line) => decodeLine(line, 1e4))))).catch((e) => console.warn("No trail overview:", e.message));
   const wanted = location.hash.slice(1);
   if (state.runs.some((r) => r.slug === wanted)) choose(wanted);

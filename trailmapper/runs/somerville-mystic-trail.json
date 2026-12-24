@@ -5,15 +5,15 @@
   "finish": "Medford/Tufts station",
   "done": false,
   "status": "check",
-  "alert": "The path through Draw Seven Park is closed for construction. It should reopen in 2027.",
   "miles": 3.75,
   "natureness": 67,
-  "onTrail": 64,
+  "onTrail": 58,
   "inGreen": 62,
   "trees": 19,
   "highway": 35,
-  "paved": 48,
+  "paved": 47,
   "lights": 4,
+  "rules": 2,
   "pros": [
     "Mostly trail",
     "Waterfront",
@@ -27,7 +27,7 @@
     "No shortcuts"
   ],
   "notes": "Along the Mystic from Sullivan Square to Tufts, with about a mile on roads.",
-  "line": "{duaGx`ypL?sCk@@MYwAYHc@SQ~@eCBa@gHeDkFwB[Qo@O]J}NnHs@~AoHhEoCh@oBfAiALgHbDMdBPzBqATmAzB_@~BM`Di@pDgErMQXg@NsDYSRO|@@j@dArBBbAIz@yBtEIbAh@~DtCdIVhFKbAMbA]f@a@tAoC`EyFdG{BdBoCWqAXq@v@_DvGyLlJSrBeApFq@lDEfCNh@XFc@b@L~@iIrHbBbMIBJj@IBdD~U|HtWkDxCa@`BkCnB{Az@IGO`@KAt@p@wA`B",
-  "kinds": "0*8,2,0,1,3*43,1,0*15,3*6,0*2",
-  "levels": "3*8,1,3*2,1*32,3*11,4*2,3*7,2*7,1*6,2*2"
+  "line": "{duaGx`ypL?sCk@@MYwAYHc@SQ~@eCBa@gHeDkFwB[Qo@O]J}NnHs@~AyGhDU^oCh@oBfAiALcH|CKVErALjBwAn@cApB_@~BM`Di@pDkE|Mu@^kD[[TQtAjAnCGvByBtEIbAh@~DtCdIFxCNXI~AEdAiAtCgGfI}FdFoCWqAXq@v@_DvGyLlJSrBwB~KEfCNh@XFc@b@L~@iInHbBfMIBJj@IBdD~U|HtWkDxCa@`BkCnB{Az@IGO`@KAt@p@wA`B",
+  "kinds": "0*8,2,0,1,3*25,1*4,3*12,1,0*14,3*6,0*2",
+  "levels": "3*8,1,3*2,1*25,2*4,1*3,3*17,2*7,1*8"
 }

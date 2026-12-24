@@ -66,11 +66,17 @@ export function routeQuery(line, radius = 200, pad = 0.006) {
 const TRAIL = new Set(["path", "cycleway", "track", "bridleway", "footway", "pedestrian", "steps"]);
 const ROADSIDE = new Set(["sidewalk", "crossing", "traffic_island", "access_aisle", "link"]);
 const TRAIL_NAME = /\b(path|trail|greenway|harborwalk|bikeway|riverwalk)\b/i;
+const SOFT = /^(unpaved|dirt|ground|earth|mud|grass|sand|gravel|fine_gravel|compacted|woodchips|wood)$/; // no sidewalk is made of these
 const CLOSED = new Set(["motorway", "motorway_link", "trunk_link", "construction", "proposed", "corridor", "elevator", "raceway", "platform", "busway"]);
 
 // null: can't run here. Otherwise whether it counts as trail, and how much
 // longer it should feel to the route finder than a trail does.
 export function wayKind(tags) {
+  // A path that's closed for a while is only used if there's no other way.
+  if (tags.highway === "construction" && tags.construction) {
+    const later = wayKind({ ...tags, highway: tags.construction, access: null });
+    return later && { ...later, cost: later.cost * 4 };
+  }
   const kind = runnable(tags);
   return kind && { ...kind, street: kind.trail || tags.footway ? null : streetOf(tags), bridge: !!tags.bridge && tags.bridge !== "no" };
 }
@@ -80,8 +86,10 @@ function runnable(tags) {
   const invited = tags.foot === "yes" || tags.foot === "designated" || tags.foot === "permissive";
   if (CLOSED.has(type) || tags.foot === "no" || tags.foot === "private" || tags.indoor === "yes") return null;
   if ((tags.access === "no" || tags.access === "private") && !invited) return null;
-  const shared = tags.footway === "sidewalk" && (tags.bicycle === "designated" || TRAIL_NAME.test(tags.name || ""));
-  if (TRAIL.has(type) && (shared || !ROADSIDE.has(tags.footway))) return { trail: true, cost: type === "steps" ? 1.5 : 1 };
+  // Some sidewalks aren't tagged as one. `walk` marks the paths to check for that.
+  const walk = type === "footway" && tags.bicycle !== "designated" && !SOFT.test(tags.surface || "") && !TRAIL_NAME.test(tags.name || "");
+  if (TRAIL.has(type) && !ROADSIDE.has(tags.footway)) return { trail: true, walk, cost: type === "steps" ? 1.5 : 1 };
+  if (tags.motor_vehicle === "no" && type !== "footway") return { trail: true, cost: 1.1 }; // a road in a park, closed to cars
   if (type === "footway") return { trail: false, cost: 1.12 };
   if (type === "trunk" || type === "primary") return { trail: false, cost: invited ? 1.3 : 1.6 };
   return { trail: false, cost: type === "service" ? 1.3 : 1.2 };
@@ -190,7 +198,7 @@ function cornerAt(graph, point, reach) {
 
 // Distance from a point to a set of lines, using a grid. Its `along` finds the
 // line that a stretch from `a` to `b` most likely belongs to, by how close it is
-// and whether it runs the same way. Its `past` leaves out lines that only end
+// (`away`) and whether it runs the same way (`same`, from 0 to 1). Its `past` leaves out lines that only end
 // near the point, so a street isn't taken to be under the bridge it leads to.
 export function lineIndex(lines) {
   const cells = new Map(), size = 500;
@@ -227,12 +235,12 @@ export function lineIndex(lines) {
   const distance = (p) => { let best = Infinity; search(p, (away) => { if (away < best) best = away; }); return best; };
   distance.along = (a, b, far) => {
     const ex = (b[1] - a[1]) * Math.cos(a[0] * RAD), ey = b[0] - a[0], e = Math.hypot(ex, ey) || 1;
-    let best = Infinity, which = null;
+    let best = Infinity, found = null;
     search([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], (away, dx, dy, n) => {
-      const off = away - 15 * Math.abs((dx * ex + dy * ey) / e / (Math.hypot(dx, dy) || 1));
-      if (away < far && off < best) { best = off; which = n; }
+      const same = Math.abs((dx * ex + dy * ey) / e / (Math.hypot(dx, dy) || 1)), off = away - 15 * same;
+      if (away < far && off < best) { best = off; found = { line: n, away, same }; }
     });
-    return which;
+    return found;
   };
   distance.past = (p) => {
     const lines = new Map();

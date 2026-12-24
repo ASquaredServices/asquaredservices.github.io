@@ -5,7 +5,8 @@
 // come later from osm.js.
 
 import { CONFIG } from "../config.js";
-import { meters, addNode, indexNode, indexNodes, nearest, follow, Search, between, project } from "./osm.js";
+import { meters, addNode, indexNodes, nearest, follow, Search } from "./osm.js";
+import { judge, roadsAround } from "./nature.js";
 
 const ZOOM = 14, SIZE = 4096, WORLD = SIZE * 2 ** ZOOM;
 
@@ -88,20 +89,18 @@ export function readTile(buffer, wanted) {
 
 const TRAILS = new Set(["path", "cycleway", "bridleway", "pedestrian", "footway", "steps"]);
 
-// null: can't run here. Otherwise as in osm.js. `level` is the route color to
-// use until the real one is measured.
+const SIZES = { minor: "local", service: "local", tertiary: "tertiary", secondary: "secondary", primary: "primary", trunk: "trunk" };
+
+// null: can't run here. Otherwise as in osm.js.
 export function tileKind(tags) {
   const type = String(tags.class || ""), sub = tags.subclass;
   const invited = tags.foot === "yes" || tags.foot === "designated" || tags.foot === "permissive";
   if ((tags.access === "no" || tags.access === "private" || tags.access === false) && !invited) return null;
   if (tags.foot === "no" || tags.ramp === 1 || tags.indoor === 1) return null;
-  if (type === "track" || (type === "path" && TRAILS.has(sub))) return { trail: true, level: 1, cost: sub === "steps" ? 1.5 : sub === "footway" ? 1.05 : 1, walk: sub === "footway" };
-  // Bridges here mostly cross water, which makes a main road nicer.
-  const main = tags.brunnel === "bridge" ? 2 : 3;
-  if (type === "minor" || type === "tertiary" || type === "service") return { trail: false, level: 2, cost: type === "service" ? 1.3 : 1.2 };
-  if (type === "secondary") return { trail: false, level: main, cost: 1.25 };
-  if (type === "primary" || type === "trunk") return { trail: false, level: main, cost: type === "trunk" ? 2 : 1.5 };
-  return null;
+  const bridge = tags.brunnel === "bridge";
+  if (type === "track" || (type === "path" && TRAILS.has(sub))) return { trail: true, walk: sub === "footway" && tags.bicycle !== "designated" && tags.surface !== "unpaved", street: null, bridge, cost: sub === "steps" ? 1.5 : sub === "footway" ? 1.05 : 1 };
+  if (!SIZES[type]) return null;
+  return { trail: false, street: { size: SIZES[type], wide: false, name: "", bridge, traffic: type !== "service" }, bridge, cost: { service: 1.3, secondary: 1.25, primary: 1.5, trunk: 2 }[type] || 1.2 };
 }
 
 // The part of a line inside the tile. Neighbors overlap a little, and cutting
@@ -184,7 +183,7 @@ export class Network {
     this.graph = { nodes: [], edges: [], cells: new Map() };
     this.tiles = new Map();
     this.spots = new Map(); // where each corner is, to join lines that meet
-    this.streets = { ...this.graph, cells: new Map() }; // only the corners on streets
+    this.roads = { streets: [], noisy: { motorway: [], trunk: [], primary: [], secondary: [] }, overhead: [] };
     this.searches = new Map();
     this.fetchTile = fetchTile;
   }
@@ -216,6 +215,7 @@ export class Network {
     const lines = [];
     for (const { tags, line } of found) {
       const kind = tileKind(tags);
+      this.hear(tags, line.map(([x, y]) => place(tx * SIZE + x, ty * SIZE + y)));
       if (kind) for (const part of clip(line)) lines.push({ kind, level: (tags.brunnel || "ground") + (tags.layer || 0), line: part });
     }
     const fresh = this.graph.nodes.length;
@@ -230,7 +230,7 @@ export class Network {
       this.spots.set(cx * WORLD + cy, [id, wx, wy]);
       return id;
     };
-    const { nodes, edges } = this.graph, onStreet = new Set();
+    const { nodes, edges } = this.graph;
     for (const { kind, line } of crossings(lines)) {
       let from = null;
       for (const p of line) {
@@ -243,7 +243,6 @@ export class Network {
             const next = s === parts ? to : addNode(this.graph, [a[0] + ((b[0] - a[0]) * s) / parts, a[1] + ((b[1] - a[1]) * s) / parts]), length = meters(nodes[last], nodes[next]);
             edges[last].push([next, length, kind]);
             edges[next].push([last, length, kind]);
-            if (!kind.trail) onStreet.add(last).add(next);
             last = next;
           }
         }
@@ -251,7 +250,16 @@ export class Network {
       }
     }
     indexNodes(this.graph, fresh);
-    for (const i of onStreet) indexNode(this.streets, i);
+    this.known = null;
+  }
+
+  // Notes what a road does to the paths around it.
+  hear(tags, line) {
+    const { streets, noisy, overhead } = this.roads, type = tags.class, bridge = tags.brunnel === "bridge";
+    if (tags.brunnel === "tunnel") return;
+    if (SIZES[type]) streets.push({ line, street: { size: SIZES[type], wide: false, name: "", bridge, traffic: type !== "service" } });
+    if (bridge && /^(motorway|trunk|primary)$/.test(type)) overhead.push(line);
+    noisy[type]?.push(line);
   }
 
   covers(p) { return this.tiles.get(Math.floor(across(p[1]) / SIZE) + "/" + Math.floor(down(p[0]) / SIZE)) === true; }
@@ -285,24 +293,15 @@ export class Network {
     return good.length ? good : near;
   }
 
-  // What a step of a route runs on. Tiles don't say which footways are
-  // sidewalks, so one right beside a street counts as part of the street.
-  ground([from, to, , kind]) {
-    if (!kind.walk) return kind.gap ? { trail: false, level: 2 } : kind;
-    const { nodes, edges } = this.graph, middle = between(nodes[from], nodes[to], 0.5);
-    let closest = SIDEWALK, street = null;
-    for (const [n] of nearest(this.streets, middle, SIDEWALK + 12, 16)) {
-      for (const [other, , on] of edges[n]) {
-        if (on.trail) continue;
-        const away = meters(middle, between(nodes[n], nodes[other], project(middle, nodes[n], nodes[other])));
-        if (away < closest) { closest = away; street = on; }
-      }
-    }
-    return street || kind;
+  // The colors to show until the route is scored. They follow the same rules,
+  // but the tiles only say where the roads are, not the trees, parks and lots.
+  // Bridges here mostly cross water.
+  colors(steps) {
+    this.known ||= { ...roadsAround(this.roads), green: () => false, trees: (p, trail) => (trail ? 0.3 : 0), paved: () => 0, industry: () => false, onWater: () => true };
+    const { trails, levels } = judge(this.graph, steps, this.known);
+    return { kinds: trails.map((t) => (t ? 2 : 0)), levels };
   }
 }
-
-const SIDEWALK = 17; // how far a sidewalk is from the middle of its street, at most
 
 // A point farther than this from every path and street can't be reached.
 export const REACH = 60;

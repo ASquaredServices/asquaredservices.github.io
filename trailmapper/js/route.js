@@ -10,7 +10,7 @@
 // A new run has no base. Its points are joined up by the best way between them.
 
 import { meters, between, project } from "./osm.js";
-import { settle, steady, SHORTEST } from "./nature.js";
+import { steady, SHORTEST } from "./nature.js";
 import { REACH } from "./paths.js";
 
 const RECORDED = { gap: 160, reach: 45, pull: 15 }; // how closely to follow a GPX file
@@ -135,9 +135,7 @@ export function without(line, from, to) {
 
 // A stretch found on the map, with colors to use until it's scored.
 function stretch(net, steps) {
-  const ground = steps.map((s) => net.ground(s));
-  const levels = settle(ground.map((g) => g.level), steps.map((s) => s[2]), ground.map((g) => (g.trail ? "trail" : "street")));
-  return { path: [net.graph.nodes[steps[0][0]], ...steps.map((s) => net.graph.nodes[s[1]])], kinds: ground.map((g) => (g.trail ? 2 : 0)), levels };
+  return { path: [net.graph.nodes[steps[0][0]], ...steps.map((s) => net.graph.nodes[s[1]])], ...net.colors(steps) };
 }
 
 const backwards = (steps) => steps.map(([a, b, length, kind]) => [b, a, length, kind]).reverse();
@@ -199,6 +197,13 @@ export class Route {
   }
 
   path() { return this.parts().flatMap((p, i) => (i ? p.path.slice(1) : p.path)); }
+
+  // How far along the route each point is, in meters.
+  get marks() {
+    const out = [0];
+    this.legs.forEach((leg, i) => out.push(out[i] + (leg?.parts || (leg ? [leg] : this.rough(i))).reduce((sum, p) => sum + gaps(p.path).reduce((a, b) => a + b, 0), 0)));
+    return out;
+  }
 
   get found() { return this.legs.length > 0 && this.legs.every((l) => l && !l.bad); }
 

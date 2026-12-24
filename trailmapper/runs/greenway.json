@@ -5,14 +5,15 @@
   "finish": "Haymarket station",
   "done": true,
   "status": "check",
-  "miles": 2.97,
-  "natureness": 76,
-  "onTrail": 72,
+  "miles": 2.96,
+  "natureness": 75,
+  "onTrail": 69,
   "inGreen": 74,
   "trees": 42,
   "highway": 32,
   "paved": 15,
   "lights": 12,
+  "rules": 2,
   "pros": [
     "Parks",
     "Landmarks",
@@ -28,7 +29,7 @@
     "Many stoplights"
   ],
   "notes": "Park to park through the middle of downtown. The street section is pedestrians only.",
-  "line": "odnaGjf{pLyAkI_DjAYJg@kDkB}IaHcb@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@Xg@d@y@NcAi@uCgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYGa@UMy@AWDqBZiArAFn@e@NCNoCh@CIsAP?IgANBNQJy@LsAr@cAfAOZm@pAaDvI{AnELb@Sn@BPJAbArB",
-  "kinds": "0*2,1,3*9,0*3,3*12,0*2,2*2,0*5,3*5,1,3*17,1,3*9,0,1,0*5",
-  "levels": "3*3,1*24,3*2,1*2,3*11,2*10,1*16,3*8"
+  "line": "odnaGjf{pLyAkI_DjAYJkCgOMIDUaHea@s@mDSOHUeFsYBMo@qCVOMe@UHSiA[SJe@}CaQCcEQyAeCcIZcFW]Fk@mAkAFMTe@sBoBxCiIbBqCMMhH_L\\aB?w@Rg@J?^y@Dg@H[Gi@a@kBgAcCd@c@aD_IaBgBeAq@UeAi@w@{@a@yBYUm@aAC}B\\{AzADl@iGnAENu@PGKiBf@_An@u@dAaAdBaDvI{AnELb@Sn@BPJAbArB",
+  "kinds": "0*2,1,3*10,0*3,3*12,0*2,2*2,0*6,3*2,1*2,3*3,1,3*10,1*2,3*7,0,1,0*5",
+  "levels": "3*3,1*29,3*14,2*12,1*6,3*8"
 }

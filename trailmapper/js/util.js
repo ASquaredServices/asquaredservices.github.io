@@ -27,6 +27,19 @@ export function refill(panel, ...children) {
   (buttons.find((b) => name(b) === was) || buttons[0])?.focus({ preventScroll: true });
 }
 
+// Asks in a small box at the bottom of a card before doing something that can't
+// be undone. The careful answer comes first and has the focus.
+export function askFirst(card, { text, no, yes, act }) {
+  card.querySelector(".ask")?.remove();
+  const stay = () => { box.remove(); was?.focus?.({ preventScroll: true }); }, was = document.activeElement;
+  const careful = h("button", { type: "button", onclick: stay }, no);
+  const box = h("div", { className: "ask", role: "alertdialog", "aria-label": text, onkeydown: (e) => { if (e.key === "Escape") { e.stopPropagation(); stay(); } } },
+    h("p", {}, text),
+    h("div", { className: "bar" }, careful, h("button", { type: "button", className: "risky", onclick: () => { box.remove(); act(); } }, yes)));
+  card.append(box);
+  careful.focus({ preventScroll: true });
+}
+
 const SVG = "http://www.w3.org/2000/svg";
 export function icon(d, size = 18) {
   const svg = document.createElementNS(SVG, "svg"), path = document.createElementNS(SVG, "path");

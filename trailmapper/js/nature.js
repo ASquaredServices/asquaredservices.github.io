@@ -16,6 +16,10 @@
 
 import { meters, lineIndex, thin } from "./osm.js";
 
+// Goes up when the rules below change, so that a run scored in someone's browser
+// with older ones is scored again.
+export const RULES = 2;
+
 // How each kind of street feels before looking around it. "Wide" means four
 // lanes or more.
 const STREET = { local: 2, tertiary: 2.15, secondary: 2.6, primary: 2.9, trunk: 3.2 };
@@ -25,11 +29,12 @@ const WIDE = { local: 2.3, tertiary: 2.7, secondary: 3.2, primary: 3.3, trunk: 3
 const WORTH = [null, [88, 12], [60, 15], [30, 12], [0, 0]];
 
 // What a change of color costs, as the meters it would take at one color off to
-// make up for it: along one street, where another one starts, where a small
-// street does, and where a trail begins or ends. Turning red costs extra. No
-// color is shown for less than `SHORTEST` meters.
-const HOLD = { same: 130, other: 80, small: 40, trail: 30 }, TO_RED = 60;
-export const SHORTEST = 60;
+// make up for it: along one street or trail, where another street starts, where a
+// small street does, and where a trail begins or ends. A street that's between two
+// colors gets just one of them. Turning red costs extra. No color is shown for
+// less than `SHORTEST` meters.
+const HOLD = { same: 200, other: 80, small: 40, trail: 30 }, TO_RED = 60;
+export const SHORTEST = 100;
 
 // How far the noise of a road carries: full strength up to `near` meters, none past `far`.
 const NOISE = { motorway: [1, 25, 165], trunk: [0.8, 15, 100], primary: [0.6, 10, 60], secondary: [0.4, 8, 40] };
@@ -94,7 +99,8 @@ export function surroundings(elements) {
       const type = tags.highway.replace("_link", ""), buried = (tags.tunnel && tags.tunnel !== "no") || tags.covered === "yes";
       if (buried) continue;
       const street = streetOf(tags);
-      if (street) streets.push({ street, line: rings[0] });
+      // Sidewalks belong to streets with traffic, not to driveways.
+      if (street) streets.push({ street: { ...street, traffic: type !== "service" && tags.motor_vehicle !== "no" }, line: rings[0] });
       if (/^(motorway|trunk|primary)$/.test(type) && isBridge(tags)) overhead.push(...rings);
       // A four-lane street is as loud as the next bigger kind.
       noisy[street?.wide && type !== "trunk" ? BIGGER[street.size] : type]?.push(...rings);
@@ -117,8 +123,6 @@ export function surroundings(elements) {
   }
   const edge = (shapes) => lineIndex(shapes.flatMap((s) => s.rings));
   const toWater = lineIndex(water), toPark = edge(parks), toWood = edge(woods), toLot = edge(lots), toWorks = edge(works), toRow = lineIndex(rows);
-  const toNoise = Object.fromEntries(Object.entries(noisy).map(([k, v]) => [k, lineIndex(v)]));
-  const toStreet = lineIndex(streets.map((s) => s.line)), toOverhead = lineIndex(overhead);
 
   const treesNear = (p) => {
     const y = Math.floor(p[0] * 4000), x = Math.floor(p[1] * 4000);
@@ -133,20 +137,31 @@ export function surroundings(elements) {
     green: (p, trail) => (trail && toPark(p) < 40) || parks.some((s) => inside(s, p)) || toWater(p) < 45,
     trees: (p, trail, green) => woods.some((s) => inside(s, p)) || (trail && toWood(p) < 15) ? 1
       : Math.max(toRow(p) < 15 ? 0.8 : 0, Math.min(0.8, treesNear(p) * 0.2), green ? 0.3 : 0),
-    noise: (p) => {
-      const heard = Object.entries(NOISE).map(([type, [strength, near, far]]) => strength * Math.max(0, Math.min(1, (far - toNoise[type](p)) / (far - near))));
-      return { motorway: heard[0], highway: Math.max(heard[0], heard[1]), any: Math.max(...heard) };
-    },
+    ...roadsAround({ streets, noisy, overhead }),
     // The sea has a shore but no shape, so a bridge counts from there.
     onWater: (p) => toWater(p) < 30 || lakes.some((s) => inside(s, p)),
-    under: (p) => toOverhead.past(p) < 22,
     paved: (p) => lots.some((s) => inside(s, p)) || toLot(p) < 20 ? 1 : toLot(p) < 45 ? 0.5 : 0,
     industry: (p) => toWorks(p) < 20 || works.some((s) => inside(s, p)),
-    // The street a sidewalk belongs to: a close one that runs the same way.
-    street: (a, b) => {
-      const found = toStreet.along(a, b, 28);
-      return found === null ? null : streets[found].street;
+  };
+}
+
+// What the roads near any point do to it. `streets` have a `line` each and are
+// like `streetOf`, `noisy` has the lines of the loud roads by type, and
+// `overhead` has the bridges of big ones.
+export function roadsAround({ streets, noisy, overhead }) {
+  const toNoise = Object.keys(NOISE).map((type) => [lineIndex(noisy[type]), ...NOISE[type]]), toOverhead = lineIndex(overhead);
+  const busy = streets.filter((s) => s.street.traffic), toStreet = lineIndex(streets.map((s) => s.line)), toBusy = lineIndex(busy.map((s) => s.line));
+  return {
+    noise: (p) => {
+      const heard = toNoise.map(([away, strength, near, far]) => strength * Math.max(0, Math.min(1, (far - away(p)) / (far - near))));
+      return { motorway: heard[0], highway: Math.max(heard[0], heard[1]), any: Math.max(...heard) };
     },
+    under: (p) => toOverhead.past(p) < 22,
+    // The street a sidewalk belongs to: a close one that runs the same way.
+    street: (a, b) => { const found = toStreet.along(a, b, 28); return found && streets[found.line].street; },
+    // Whether a footpath is the sidewalk of a street: right beside it, all along.
+    // One in a park has to be closer, since paths there can run near a street.
+    sidewalk: (a, b, inPark) => toBusy.along(a, b, inPark ? 8 : 14)?.same > 0.85,
   };
 }
 
@@ -232,7 +247,7 @@ export function rate(facts, lengths) {
     if (wet.slice(i, j).some(Boolean)) wet.fill(true, i, j);
   }
   const values = facts.map((f, i) => feel({ ...f, onWater: wet[i] }));
-  const road = (f, i) => f.trail ? "trail" : (isSmall(f.street) ? "small " : "") + (wet[i] ? "bridge " : f.under ? "under " : "") + (f.street.name || f.street.size);
+  const road = (f, i) => f.trail ? "trail" : (isSmall(f.street) ? "small " : "") + (wet[i] ? "bridge " : f.under && !isSmall(f.street) ? "under " : "") + (f.street.name || f.street.size);
   const levels = settle(values, lengths, facts.map(road));
   let sum = 0, total = 0;
   facts.forEach((f, i) => {
@@ -243,28 +258,36 @@ export function rate(facts, lengths) {
   return { levels, natureness: Math.round(sum / total) };
 }
 
-// The run's length, scores and drawable line. `kinds` has one digit per stretch:
-// 0 street, 1 street in green space, 2 trail, 3 trail in green space. `levels`
-// has its color, from 1 to 4.
-export function measure(graph, steps, around) {
+// What each step of a route is like, and the colors and score that gives.
+export function judge(graph, steps, around) {
   const lengths = steps.map((s) => s[2]), points = [graph.nodes[steps[0][0]], ...steps.map((s) => graph.nodes[s[1]])];
   const middle = steps.map((s, i) => [(points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2]);
-  const trails = steady(steps.map((s) => s[3].trail), lengths, 30);
+  const trails = steady(steps.map(([, , , kind], i) => kind.trail && !(kind.walk && around.sidewalk(points[i], points[i + 1], around.green(middle[i], false)))), lengths, 30);
   const greens = steady(middle.map((p, i) => around.green(p, trails[i])), lengths, 40);
-  const total = lengths.reduce((a, b) => a + b, 0), sum = { trail: 0, green: 0, trees: 0, highway: 0, paved: 0 };
+  // A crossing isn't on the street it crosses.
+  const own = steps.map(([, , , kind], i) => (trails[i] ? null : kind.street || around.street(points[i], points[i + 1]) || LOCAL));
+  const names = steady(own.map((s) => (s ? s.name + "|" + s.size + "|" + s.wide : "")), lengths, 40), known = new Map(own.map((s) => [s ? s.name + "|" + s.size + "|" + s.wide : "", s]));
   const facts = middle.map((p, i) => {
-    const trail = trails[i], green = greens[i], kind = steps[i][3], street = trail ? null : kind.street || around.street(points[i], points[i + 1]) || LOCAL;
-    const bridge = kind.bridge || street?.bridge;
+    const trail = trails[i], green = greens[i], kind = steps[i][3], street = trail ? null : known.get(names[i]) || own[i];
+    const bridge = kind.bridge || own[i]?.bridge;
     return {
       trail, green, street: street && { ...street, bridge }, beside: green || around.green(p, true), trees: around.trees(p, trail, green),
       ...around.noise(p), paved: around.paved(p), industry: around.industry(p), onWater: !trail && bridge && around.onWater(p), under: !bridge && around.under(p),
     };
   });
+  return { ...rate(facts, lengths), facts, lengths, points, trails, greens };
+}
+
+// The run's length, scores and drawable line. `kinds` has one digit per stretch:
+// 0 street, 1 street in green space, 2 trail, 3 trail in green space. `levels`
+// has its color, from 1 to 4.
+export function measure(graph, steps, around) {
+  const { levels, natureness, facts, lengths, points, trails, greens } = judge(graph, steps, around);
+  const total = lengths.reduce((a, b) => a + b, 0), sum = { trail: 0, green: 0, trees: 0, highway: 0, paved: 0 };
   facts.forEach((f, i) => {
     const add = (key, value) => { sum[key] += value * lengths[i]; };
     add("trail", f.trail); add("green", f.green); add("trees", f.trees); add("highway", f.highway > 0.3); add("paved", f.paved > 0);
   });
-  const { levels, natureness } = rate(facts, lengths);
   // Each junction counts once, however many signals it has.
   let lights = 0, far = Infinity;
   points.forEach((p, i) => {
@@ -275,7 +298,7 @@ export function measure(graph, steps, around) {
   const share = (key) => Math.round((100 * sum[key]) / total);
   return {
     miles: Math.round((total / 1609.344) * 100) / 100,
-    natureness,
+    natureness, rules: RULES,
     onTrail: share("trail"), inGreen: share("green"), trees: share("trees"), highway: share("highway"), paved: share("paved"), lights,
     line: slim.line, kinds: slim.kinds.map((k) => Math.floor(k / 10)), levels: slim.kinds.map((k) => k % 10),
   };

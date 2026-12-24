@@ -17,4 +17,7 @@ export const CONFIG = {
 
   // Free, no key needed: https://openfreemap.org
   tiles: "https://tiles.openfreemap.org/planet",
+
+  // Heights for the elevation graph, also free: https://registry.opendata.aws/terrain-tiles/
+  heights: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
 };
