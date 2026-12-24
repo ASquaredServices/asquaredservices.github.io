@@ -439,6 +439,7 @@ export class RunMap {
   // `kinds` aren't on the map's paths yet, and `bad` ones never will be.
   draft(parts) {
     this.drafted = sideBySide((parts || []).filter((p) => p.path?.length > 1));
+    if (!this.dragging) this.letGo?.(); // the line may have moved from under the dot
     this.map.getSource("draft").setData(collection(this.drafted.flatMap((p) => byLevel(p, { lane: p.lane }))));
     this.map.getSource("draft-turns").setData(collection(turnsBack(this.drafted.flatMap((p, i) => p.path.slice(i ? 1 : 0))).map((t) => point(t.at, "", "turn"))));
   }
@@ -473,6 +474,7 @@ export class RunMap {
       dot ||= this.pin(at, Object.assign(document.createElement("div"), { className: "dot new" }));
       dot.setLngLat([at[1], at[0]]);
     };
+    this.letGo = () => show(null);
     const move = (event) => {
       if (event.points?.length > 1) return stop();
       if (!last && event.point.dist(began) < 4) return; // still just a click
@@ -514,7 +516,7 @@ export class RunMap {
     return () => {
       map.off("mousedown", begin); map.off("touchstart", begin); map.off("mousemove", hint); map.off("mouseout", leave);
       removeEventListener("mouseup", stop); removeEventListener("touchend", stop); removeEventListener("touchcancel", stop);
-      last = null; stop(); show(null);
+      last = null; stop(); show(null); this.letGo = null;
     };
   }
 }

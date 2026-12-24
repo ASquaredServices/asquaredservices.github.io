@@ -29,7 +29,7 @@ const length = (path) => path.slice(1).reduce((sum, p, i) => sum + meters(path[i
 // Scores need the detailed map, which is slow and often full. So they're worked
 // out in the background, and a run can be saved before they're in.
 
-const CLOSE = { gap: 80, reach: 25, pull: 4 }; // the line already follows the map
+const CLOSE = { gap: 80, reach: 25, pull: 4, exact: true }; // the line already follows the map
 
 let network = null, detail = null;
 

@@ -168,6 +168,26 @@ export function nearest(graph, point, radius, count) {
   return picked;
 }
 
+// Adds a corner to the closest path, right beside a point, unless it has one.
+function cornerAt(graph, point, reach) {
+  const { nodes, edges } = graph;
+  let best = reach, found = null;
+  for (const [u] of nearest(graph, point, reach + 20, 12)) for (const [v, , kind] of edges[u]) {
+    const at = between(nodes[u], nodes[v], project(point, nodes[u], nodes[v])), away = meters(point, at);
+    if (away < best) { best = away; found = [u, v, kind, at]; }
+  }
+  if (!found) return;
+  const [u, v, kind, at] = found;
+  if (meters(at, nodes[u]) < 3 || meters(at, nodes[v]) < 3) return;
+  const id = addNode(graph, at);
+  indexNode(graph, id);
+  for (const end of [u, v]) {
+    const length = meters(at, nodes[end]);
+    edges[id].push([end, length, kind]);
+    edges[end].push([id, length, kind]);
+  }
+}
+
 // Distance from a point to a set of lines, using a grid. Its `along` finds the
 // line that a stretch from `a` to `b` most likely belongs to, by how close it is
 // and whether it runs the same way. Its `past` leaves out lines that only end
@@ -327,9 +347,11 @@ const GAP = { trail: false, gap: true, street: { size: "local", wide: false, nam
 // has to come back to the line, `reach` is how far off the line may be, and a
 // smaller `pull` keeps it closer. `fussy` is how much it prefers trails. With
 // `loose`, the line is just a few points to visit and the best paths between
-// them win. `from` and `to` fix the first and last node, so that a piece joins
-// up with its neighbors. Each step ends with the number of the leg it's on.
-export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull = 5, loose = false, fussy = loose ? 2 : 0.5, from: first = null, to: final = null } = {}) {
+// them win. With `exact`, the line's ends and the places where it turns around
+// are on purpose, so the route gets right to them. `from` and `to` fix the first
+// and last node, so that a piece joins up with its neighbors. Each step ends with
+// the number of the leg it's on.
+export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull = 5, loose = false, fussy = loose ? 2 : 0.5, exact = false, from: first = null, to: final = null } = {}) {
   const stops = loose ? line : spaced(line, gap), off = lineIndex([line]);
   const furthest = loose ? 5 * Math.max(300, ...line.slice(1).map((p, i) => meters(line[i], p))) : gap * 14;
   const memo = new Map();
@@ -337,7 +359,12 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
     if (!memo.has(v)) memo.set(v, 1 + Math.min(4, (Math.max(0, off(graph.nodes[v]) - 15) / 35) ** 2));
     return memo.get(v);
   };
-  let stages = stops.map((p) => nearest(graph, p, reach, choices));
+  // A route would save a little by stopping short of these, so being off the
+  // line there counts double.
+  const meant = exact ? line.filter((p, i) => !i || i === line.length - 1 || turnsBack(line[i - 1], p, line[i + 1])) : [];
+  if (exact && stops[stops.length - 1] !== line[line.length - 1]) stops.push(line[line.length - 1]);
+  for (const p of meant) cornerAt(graph, p, reach);
+  let stages = stops.map((p) => nearest(graph, p, reach, choices).map(([v, away]) => [v, meant.includes(p) ? 2 * away : away]));
   if (first !== null) stages[0] = [[first, 0]];
   if (final !== null) stages[stages.length - 1] = [[final, 0]];
   const skipped = stages.filter((s) => !s.length).length, legs = stages.flatMap((s, i) => (s.length ? [i - 1] : []));
@@ -377,11 +404,13 @@ export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull =
     at = from;
   }
   steps.reverse();
-  // Drop short there-and-back stubs left over from joining points.
+  // Drop short there-and-back stubs left over from joining points, but not ones
+  // that are in the line itself.
+  const kept = (v) => meant.some((p) => meters(p, graph.nodes[v]) <= reach);
   for (let i = 1; i < steps.length; i++) {
     let k = 0, length = 0;
     while (i - 1 - k >= 0 && i + k < steps.length && steps[i - 1 - k][0] === steps[i + k][1]) { length += steps[i + k][2]; k++; }
-    if (k && length < (loose ? 60 : 150)) { steps.splice(i - k, 2 * k); i = Math.max(0, i - k - 1); }
+    if (k && length < (loose ? 60 : 150) && !kept(steps[i][0])) { steps.splice(i - k, 2 * k); i = Math.max(0, i - k - 1); }
   }
   return { steps, skipped };
 }
