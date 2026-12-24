@@ -69,6 +69,8 @@ input[type=checkbox] { accent-color: var(--main); width: 17px; height: 17px; mar
 .opens > .icon:last-child { color: var(--soft); }
 .opens span { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
+#list[inert] > * { opacity: 0.5; }
+
 /* Drop-down menus */
 .menu { position: fixed; z-index: 6; display: grid; align-content: start; padding: 5px; overflow-y: auto; overscroll-behavior: contain; background: var(--solid); border: 1px solid var(--edge); border-radius: var(--big); box-shadow: 0 8px 24px #0005; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .menu button { justify-content: flex-start; background: none; border: 0; padding: 0 10px; }
@@ -232,4 +234,11 @@ details:not(.trip) summary { color: var(--soft); font-size: 14px; }
   .dot { width: 22px; height: 22px; }
   #tip { display: none; }
 }
+/* A phone held sideways: the whole list scrolls, or only one run would fit */
+@media (max-height: 520px) {
+  .list-open:not(.card-open) #list { display: block; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+  .runs { overflow: visible; }
+  #list footer { position: sticky; bottom: 0; background: var(--solid); }
+}
+@media (max-height: 520px) and (max-width: 760px) { .list-open #list, .list-open.near #list { top: 58px; } }
 @media (prefers-reduced-motion: reduce) { .busy::before { animation-duration: 4s; } }

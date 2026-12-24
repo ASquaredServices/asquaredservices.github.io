@@ -16,6 +16,17 @@ export function h(tag, props = {}, ...children) {
 const real = (children) => children.flat(3).filter((c) => c !== null && c !== undefined && c !== false);
 export const fill = (node, ...children) => node.replaceChildren(...real(children));
 
+// Fills a panel again. When someone is using the keyboard, it stays on the same
+// button, or goes to the first one if that button is gone.
+export function refill(panel, ...children) {
+  const name = (node) => node.dataset.menu || node.dataset.slug || node.getAttribute("aria-label") || [...node.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)?.data;
+  const at = panel.querySelector(":focus-visible"), was = at && name(at);
+  fill(panel, ...children);
+  if (!was) return;
+  const buttons = [...panel.querySelectorAll("button, summary")];
+  (buttons.find((b) => name(b) === was) || buttons[0])?.focus({ preventScroll: true });
+}
+
 const SVG = "http://www.w3.org/2000/svg";
 export function icon(d, size = 18) {
   const svg = document.createElementNS(SVG, "svg"), path = document.createElementNS(SVG, "path");
@@ -70,4 +81,7 @@ export function runTime(run, pace) {
   return { minutes: run.miles * paceFor(run.miles, pace) + delay, delay };
 }
 
-export const paceText = (p) => Math.floor(p + 1e-6) + ":" + String(Math.round((p % 1) * 60) % 60).padStart(2, "0");
+export function paceText(pace) {
+  const seconds = Math.round(pace * 60);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}

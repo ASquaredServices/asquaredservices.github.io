@@ -1,7 +1,7 @@
 // Trailmapper: loads the runs, works out trips, and draws the list and cards.
 
 import { CONFIG } from "../config.js";
-import { h, fill, icon, store, duration, clock, runTime, paceFor, paceText } from "./util.js";
+import { h, fill, refill, icon, store, duration, clock, runTime, paceFor, paceText } from "./util.js";
 import { meters, decodeLine, unpackKinds, lineIndex, spaced } from "./osm.js";
 import { Transit, turnedAround, DAYS } from "./transit.js";
 import { RunMap } from "./map.js";
@@ -12,13 +12,17 @@ import { openEditor, openPublish, runFile } from "./edit.js";
 
 const $ = (id) => document.getElementById(id);
 
+// A time frame ends after it starts.
+const LAST = 1410; // 11:30 pm
+const inOrder = (time, long = 180) => time && (time.to > time.from ? time : { from: Math.min(time.from, LAST - 30), to: Math.min(time.from + long, LAST) });
+
 export const state = {
   runs: [], published: new Map(), index: { runs: [], confirmed: [], edits: {} }, chosen: null, hover: null,
   sort: ["total", "nature"].find((k) => k === store.get("sort")) || "miles", down: store.get("down", false),
-  time: store.get("time", null), day: [6, 0].includes(new Date().getDay()) ? (new Date().getDay() ? 1 : 2) : 0,
+  time: inOrder(store.get("time", null)), day: [6, 0].includes(new Date().getDay()) ? (new Date().getDay() ? 1 : 2) : 0,
   show: "all", home: store.get("home", null) || CONFIG.home, pace: store.get("pace", CONFIG.pace),
   theme: store.get("theme", "dark"), others: store.get("others", false), metro: store.get("metro", false), flipped: store.get("flipped", []), place: null,
-  open: innerWidth > 760, editing: false, trips: { there: false, back: false },
+  open: innerWidth > 760, editing: false, waiting: "Loading", trips: { there: false, back: false },
 };
 let map, transit, homePin;
 
@@ -77,17 +81,18 @@ async function loadRuns() {
     try { state.published.set(slug, await getJSON(`runs/${slug}.json`)); } catch (error) { console.warn("Skipped a run file:", slug, error.message); }
   };
   // Runs added or changed on the site are kept in runs/index.json.
-  const ready = () => { for (const [slug, file] of Object.entries(state.index.edits)) state.published.set(slug, file); rebuild(); };
+  const ready = () => { for (const [slug, file] of Object.entries(state.index.edits)) state.published.set(slug, file); state.waiting = ""; rebuild(); };
   await Promise.all(state.index.runs.map(load));
   ready();
   // Files added on GitHub show up without anyone editing runs/index.json.
+  // GitHub limits how often it can be asked, so the answer is kept for a while.
   let found = null;
-  try { found = JSON.parse(sessionStorage.getItem("trailmapper.found")); } catch { /* ask again */ }
+  try { const kept = JSON.parse(sessionStorage.getItem("trailmapper.files")); if (Date.now() - kept.at < 600000) found = kept.files; } catch { /* ask again */ }
   if (!found) {
     try {
       const where = [CONFIG.folder, "runs"].filter(Boolean).join("/");
       found = (await getJSON(`https://api.github.com/repos/${CONFIG.repo}/contents/${where}?ref=${CONFIG.branch}`)).map((f) => f.name);
-      sessionStorage.setItem("trailmapper.found", JSON.stringify(found));
+      sessionStorage.setItem("trailmapper.files", JSON.stringify({ at: Date.now(), files: found }));
     } catch { return; }
   }
   const extra = found.filter((f) => f.endsWith(".json") && f !== "index.json").map((f) => f.slice(0, -5)).filter((s) => !state.published.has(s));
@@ -162,7 +167,7 @@ function plan() {
     const first = run.path[0], last = run.path[run.path.length - 1];
     [run.there, run.back] = trips(first, last);
     if (!run.there || !run.back) continue;
-    run.total = run.there.minutes + run.back.minutes + run.running;
+    run.total = Math.round(run.there.minutes) + Math.round(run.back.minutes) + Math.round(run.running); // so the parts shown add up
     const [there, back] = run.loop ? [] : trips(last, first);
     // Minutes saved by going the other way.
     if (there && back) run.gain = Math.round(run.there.minutes + run.back.minutes - there.minutes - back.minutes);
@@ -238,7 +243,8 @@ function arranged() {
 }
 
 function setTime(change) {
-  state.time = change && { from: 480, to: 660, ...state.time, ...change };
+  const old = { from: 480, to: 660, ...state.time };
+  state.time = change && inOrder({ ...old, ...change }, old.to - old.from);
   store.set("time", state.time);
   draw();
 }
@@ -247,7 +253,7 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
 // Every half hour from 5 am to 11:30 pm.
 const TIMES = Array.from({ length: 38 }, (_, i) => 300 + i * 30);
-const timeMenu = (name, label, value, act) => menuButton(name, { label, picture: name === "from" ? ICONS.clock : null, text: (name === "to" ? "to " : "") + clock(value), items: TIMES.map((t) => ({ text: clock(t), on: t === value, act: () => act(t) })) });
+const timeMenu = (name, label, value, times, act) => menuButton(name, { label, picture: name === "from" ? ICONS.clock : null, text: (name === "to" ? "to " : "") + clock(value), items: times.map((t) => ({ text: clock(t), on: t === value, act: () => act(t) })) });
 
 // Several buttons joined into one bar.
 const bar = (label, items, className = "") => h("div", { className: "bar " + className, role: "group", "aria-label": label }, items);
@@ -275,13 +281,14 @@ function drawList() {
   const unsaved = Object.keys(store.get("edits", {})).length + store.get("checked", []).length;
   document.body.classList.toggle("list-open", state.open);
   document.body.classList.toggle("near", !!state.place);
+  list.inert = state.editing; // one thing at a time
   if (!state.open) {
-    fill(list, h("button", { type: "button", className: "opener", "aria-label": "Show the runs", title: "Show the runs", onclick: () => { state.open = true; draw(); } }, icon(ICONS.list, 20)));
+    refill(list, h("button", { type: "button", className: "opener", "aria-label": "Show the runs", title: "Show the runs", onclick: () => { state.open = true; draw(); } }, icon(ICONS.list, 20)));
     return;
   }
   const group = (title, runs, className) => (runs.length ? [title && h("h2", {}, title), h("ul", { className }, runs.map(row))] : []);
   const time = state.sort === "total" && state.time;
-  fill(list,
+  refill(list,
     h("header", {},
       h("h1", {}, "Trailmapper"),
       h("button", { type: "button", className: "quiet", "aria-label": "Hide the runs", title: "Hide the runs", onclick: () => { state.open = false; draw(); } }, icon(ICONS.close))),
@@ -303,8 +310,8 @@ function drawList() {
           onclick: () => { state.down = state.sort === key ? !state.down : false; state.sort = key; store.set("sort", key); store.set("down", state.down); draw(); },
         }, icon(sort.icon, 16), sort.label, state.sort === key && icon(sort.low === state.down ? ICONS.down : ICONS.up, 13)))),
       state.sort === "total" && bar("Time frame", time ? [
-        timeMenu("from", "Leave home at", time.from, (from) => setTime({ from })),
-        timeMenu("to", "Back home by", time.to, (to) => setTime({ to })),
+        timeMenu("from", "Leave home at", time.from, TIMES.filter((t) => t < LAST), (from) => setTime({ from })),
+        timeMenu("to", "Back home by", time.to, TIMES.filter((t) => t > time.from), (to) => setTime({ to })),
         h("button", { type: "button", className: "step", "aria-label": "No time frame", title: "No time frame", onclick: () => setTime(null) }, icon(ICONS.close, 15)),
       ] : [h("button", { type: "button", onclick: () => setTime({}) }, icon(ICONS.clock, 16), "Time frame")]),
       bar("Show", Object.entries(SHOWS).filter(([key, show]) => key !== "check" || state.show === key || state.runs.some(show.test)).map(([key, show]) =>
@@ -312,7 +319,7 @@ function drawList() {
     h("div", { className: "runs" },
       state.place && h("h2", { className: "where" }, icon(ICONS.pin, 14), "Near " + state.place.name),
       group(time && "Fits", fits),
-      !fits.length && !unmapped.length && h("p", { className: "none" }, time ? "Nothing fits." : "No runs here."),
+      !fits.length && !unmapped.length && h("p", { className: "none" }, state.waiting || (time ? "Nothing fits." : "No runs here.")),
       group("Too long", over, "dim"),
       group("Needs a route", unmapped, "dim")),
     h("footer", {},
@@ -372,13 +379,17 @@ const badge = (leg) => h("b", { className: "line" + (/ bus$/.test(leg.line) ? " 
 
 function tripView(key, label, trip, from, to, end) {
   const rides = trip?.legs.filter((l) => l.line) || [];
+  // Whole minutes for each leg that add up to the whole trip.
+  const long = (leg) => (leg.line ? leg.ride + leg.wait : leg.walk);
+  let sum = trip ? trip.legs.reduce((left, l) => left - long(l), trip.minutes) : 0, shown = 0; // very short walks aren't listed
+  const minutes = trip?.legs.map((l) => { const before = shown; shown = Math.round((sum += long(l))); return shown - before; });
   return h("details", { className: "trip", open: state.trips[key], ontoggle: (e) => { state.trips[key] = e.target.open; } },
-    h("summary", {}, icon(key === "there" ? ICONS.transit : ICONS.home, 17), h("span", { className: "trip-lines" }, h("span", { className: "hidden" }, label), rides.length ? rides.map(badge) : !trip ? "No transit nearby" : trip.legs.length ? "Walk" : "You're there"),
+    h("summary", {}, icon(key === "there" ? ICONS.transit : ICONS.home, 17), h("span", { className: "trip-lines" }, h("span", { className: "hidden" }, label), rides.length ? rides.map(badge) : !transit ? "No travel times" : !trip ? "No transit nearby" : trip.legs.length ? "Walk" : "You're there"),
       trip && h("span", {}, duration(trip.minutes)), icon(ICONS.more, 15)),
     h("div", {},
-      trip && h("ol", {}, trip.legs.map((leg) => (leg.line
-        ? h("li", {}, badge(leg), h("span", {}, leg.to), h("span", { title: "Including the wait" }, duration(leg.ride + leg.wait)), leg.every[state.day] > 12 && h("small", {}, `every ${Math.round(leg.every[state.day] / 5) * 5} min`))
-        : h("li", {}, h("span", {}, "Walk to " + (leg.to || end)), h("span", {}, duration(Math.max(1, leg.walk))))))),
+      trip && h("ol", {}, trip.legs.map((leg, i) => (leg.line
+        ? h("li", {}, badge(leg), h("span", {}, leg.to), h("span", { title: "Including the wait" }, duration(minutes[i])), leg.every[state.day] > 12 && h("small", {}, `every ${Math.round(leg.every[state.day] / 5) * 5} min`))
+        : h("li", {}, h("span", {}, "Walk to " + (leg.to || end)), h("span", {}, duration(minutes[i])))))),
       h("a", { href: maps(from, to), target: "_blank", rel: "noopener noreferrer", title: "Times here are estimates from the usual schedule" }, "Live directions", icon(ICONS.out, 14))));
 }
 
@@ -387,7 +398,7 @@ function timeline(run) {
   const parts = [["there", run.there.minutes, ICONS.transit, "Travel there"], ["running", run.running, ICONS.run, "Run"], ["back", run.back.minutes, ICONS.home, "Travel back"]];
   const free = room();
   let at = state.time?.from;
-  const marks = free !== null && [at, ...parts.map((p) => (at += p[1]))];
+  const marks = free !== null && [at, ...parts.map((p) => (at += Math.round(p[1])))];
   return h("div", { className: "timeline" },
     h("div", { className: "split" }, parts.map(([name, minutes, image, label], i) => h("div", { className: name, title: label, style: { "flex-grow": Math.max(minutes, run.total * 0.12) } },
       h("b", {}, icon(image, 16), duration(minutes)), marks && h("small", {}, clock(marks[i]))))),
@@ -437,7 +448,7 @@ function drawCard() {
   const same = card.dataset.slug === run.slug, scroll = same ? card.scrollTop : 0;
   card.dataset.slug = run.slug;
   const fact = (key) => h("div", { title: SORTS[key].label }, h("dt", {}, icon(SORTS[key].icon, 18), h("span", { className: "hidden" }, SORTS[key].label)), h("dd", {}, String(SORTS[key].text(run))));
-  fill(card,
+  refill(card,
     h("header", {},
       h("div", {}, h("h2", {}, run.name), run.area && h("p", {}, run.area)),
       h("button", { type: "button", className: "quiet", "aria-label": "Close", onclick: () => choose(null) }, icon(ICONS.close))),
@@ -461,7 +472,7 @@ function drawCard() {
     bar("Run", [
       run.path && h("button", { type: "button", "aria-pressed": String(!!run.flipped), title: run.loop ? "Run it the other way around" : "Swap the start and finish", onclick: () => flipRun(run) }, icon(ICONS.flip, 16), "Flip", run.gain >= 3 && h("small", {}, `saves ${run.gain} min`)),
       h("button", { type: "button", onclick: () => edit(run) }, icon(ICONS.edit, 16), "Edit"),
-      h("button", { type: "button", onclick: (e) => share(e.currentTarget) }, icon(ICONS.link, 16), "Copy link"),
+      state.published.has(run.slug) && h("button", { type: "button", onclick: (e) => share(e.currentTarget) }, icon(ICONS.link, 16), "Copy link"),
     ]),
   );
   card.scrollTop = scroll;
@@ -501,7 +512,7 @@ const together = ([first, ...rest]) => [first, ...rest.map((n) => (n.slice(0, 8)
 
 // `names` is what's under the pointer when it's a station or transit lines.
 function hover(slug, point, names) {
-  const tip = $("tip"), run = slug && state.runs.find((r) => r.slug === slug), at = () => { tip.style.transform = `translate(${Math.min(point.x + 14, innerWidth - 230)}px, ${point.y + 14}px)`; };
+  const tip = $("tip"), run = slug && state.runs.find((r) => r.slug === slug), at = () => { tip.style.transform = `translate(${Math.min(point.x + 14, innerWidth - 230)}px, ${Math.min(point.y + 14, innerHeight - 70)}px)`; };
   if (slug !== state.hover) { state.hover = slug; markMap(); }
   tip.hidden = !point || !(run || names?.length);
   if (run && point) {
@@ -538,10 +549,12 @@ function placeHome() {
   homePin = map.pin([state.home.lat, state.home.lon], pin, { drop: ([lat, lon]) => setHome({ name: "My home", lat, lon }) });
 }
 
+let stopPicking = null;
 function pickHome() {
+  stopPicking?.();
   if (innerWidth <= 760) state.open = false;
   draw();
-  const stop = () => { map.pick(null); banner(null); removeEventListener("keydown", escape); };
+  const stop = stopPicking = () => { stopPicking = null; map.pick(null); banner(null); removeEventListener("keydown", escape); };
   const escape = (e) => { if (e.key === "Escape") stop(); };
   addEventListener("keydown", escape);
   banner("Click where your trips start", stop);
@@ -555,6 +568,7 @@ function locate() {
 }
 
 function edit(run) {
+  stopPicking?.();
   state.editing = true;
   if (innerWidth <= 760) state.open = false;
   document.body.classList.add("card-open");
@@ -565,6 +579,7 @@ function edit(run) {
 }
 
 async function publish() {
+  stopPicking?.();
   state.editing = true;
   if (innerWidth <= 760) state.open = false;
   drawList();
@@ -581,30 +596,40 @@ function finishEdit(slug) {
 
 // --------------------------------------------------------------- Start
 
+const makeMap = () => new RunMap("map", { theme: state.theme, others: state.others, metro: state.metro }, {
+  onPick: (slugs) => {
+    if (state.editing) return;
+    // Clicking again where runs overlap moves on to the next one.
+    if (!slugs.length && !state.chosen) return state.place && setPlace(null);
+    choose(slugs.length ? slugs[(slugs.indexOf(state.chosen) + 1) % slugs.length] : null, { move: slugs.length > 0 && !state.chosen });
+  },
+  onPlace: (place) => { if (!state.editing) setPlace(place.name === state.place?.name ? null : place); },
+  onHover: (slug, point, names) => { if (!state.editing) hover(slug, point, names); },
+  onTheme: switchTheme,
+  onMetro: switchMetro,
+  onOthers: (on) => { state.others = on; store.set("others", on); },
+  onStuck: () => banner("The background map isn't loading. Your runs still work.", () => banner(null), "OK"),
+});
+
 async function start() {
   document.documentElement.dataset.theme = state.theme;
-  map = new RunMap("map", { theme: state.theme, others: state.others, metro: state.metro }, {
-    onPick: (slugs) => {
-      if (state.editing) return;
-      // Clicking again where runs overlap moves on to the next one.
-      if (!slugs.length && !state.chosen) return state.place && setPlace(null);
-      choose(slugs.length ? slugs[(slugs.indexOf(state.chosen) + 1) % slugs.length] : null, { move: slugs.length > 0 && !state.chosen });
-    },
-    onPlace: (place) => { if (!state.editing) setPlace(place.name === state.place?.name ? null : place); },
-    onHover: (slug, point, names) => { if (!state.editing) hover(slug, point, names); },
-    onTheme: switchTheme,
-    onMetro: switchMetro,
-    onOthers: (on) => { state.others = on; store.set("others", on); },
-    onStuck: () => banner("The background map isn't loading. Your runs still work.", () => banner(null), "OK"),
-  });
+  try { map = makeMap(); } catch (error) {
+    console.warn("No map:", error.message);
+    return banner("This browser can't draw the map. Try a newer one, such as Chrome, Safari or Firefox.");
+  }
   if (new URLSearchParams(location.search).has("debug")) window.trailmapper = { state, map };
   draw();
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !state.editing && !map.picking) { if (state.chosen) choose(null); else if (state.place) setPlace(null); } });
-  addEventListener("hashchange", () => { const slug = location.hash.slice(1); if (slug !== (state.chosen || "")) choose(state.runs.some((r) => r.slug === slug) ? slug : null); });
+  addEventListener("hashchange", () => { const slug = location.hash.slice(1); if (!state.editing && slug !== (state.chosen || "")) choose(state.runs.some((r) => r.slug === slug) ? slug : null); });
   await Promise.all([map.ready, getJSON("data/transit.json").then((d) => { transit = new Transit(d); }).catch((e) => console.warn("No travel times:", e.message))]);
   placeHome();
   if (state.metro) switchMetro(true);
-  await loadRuns();
+  try { await loadRuns(); } catch (error) {
+    console.warn("No runs:", error.message);
+    state.waiting = "Not loaded";
+    draw();
+    return banner("The runs aren't loading. Check your connection and try again.", () => location.reload(), "Try again");
+  }
   getJSON("data/trails.json").then((d) => map.addTrails(otherTrails(d.lines.map((line) => decodeLine(line, 1e4))))).catch((e) => console.warn("No trail overview:", e.message));
   const wanted = location.hash.slice(1);
   if (state.runs.some((r) => r.slug === wanted)) choose(wanted);

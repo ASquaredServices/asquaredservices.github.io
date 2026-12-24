@@ -62,7 +62,7 @@ Create a file in `runs/`, such as `runs/castle-loop.json`. Only `name` and `poin
 
 The run shows up as a dotted, rough line. To make it exact, open it on the site, click **Fix it**, then **Save**.
 
-To remove a run, delete its file and take its name out of `runs/index.json`.
+To remove a run, delete its file from `runs/`, if it has one. Then take it out of `runs/index.json`: its name from `runs` and `confirmed`, and everything about it from `edits`.
 
 ## Where runs are kept
 

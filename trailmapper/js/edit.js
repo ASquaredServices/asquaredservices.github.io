@@ -277,7 +277,11 @@ export function openEditor({ card, map, run, taken, done }) {
       const parts = route.drawn(), kinds = parts.flatMap((p) => p.kinds), levels = parts.flatMap((p) => p.levels || p.kinds.map((k) => (k > 1 ? 1 : 2))), path = route.path();
       const trail = path.slice(1).reduce((sum, p, i) => sum + (kinds[i] > 1 ? meters(path[i], p) : 0), 0) / 1609.344;
       kept = { miles: Math.round(length(path) * 100) / 100, onTrail: Math.round((100 * trail) / length(path)), ...drawn({ line: path, kinds, levels }), status: "confirmed" };
-    } else kept = { points: route.points.length > 1 ? route.points.map((p) => p.at.map((v) => Math.round(v * 1e5) / 1e5)) : undefined, status: "check" };
+    } else {
+      // The map didn't load, so the whole line is kept, to be matched next time.
+      const rough = route.base || route.recording ? route.path() : route.points.map((p) => p.at);
+      kept = { points: rough.length > 1 ? rough.map((p) => p.map((v) => Math.round(v * 1e5) / 1e5)) : undefined, status: "check" };
+    }
     saveLocal(slug, JSON.parse(runFile({ name: value("name"), area: value("area"), start: value("start"), finish: value("finish"), done: form.elements.done.checked, pros: [...chosen.pros], cons: [...chosen.cons], notes: value("notes"), alert: value("alert"), ...kept })));
     saved = slug;
     close(slug);
