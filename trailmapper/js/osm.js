@@ -314,11 +314,11 @@ function shortest(graph, start, goals, limit, weigh, fussy) {
 }
 
 // Points spaced along a line, keeping both ends and any sharp turn.
-export function spaced(line, gap) {
+export function spaced(line, gap, corner = (i) => turnsBack(line[i - 1], line[i], line[i + 1])) {
   const out = [line[0]];
   let left = gap;
   for (let i = 1; i < line.length; i++) {
-    if (i > 1 && turnsBack(line[i - 2], line[i - 1], line[i])) { out.push(line[i - 1]); left = gap; }
+    if (i > 1 && corner(i - 1)) { out.push(line[i - 1]); left = gap; }
     let a = line[i - 1];
     const b = line[i];
     let d = meters(a, b);
@@ -352,19 +352,20 @@ const GAP = { trail: false, gap: true, street: { size: "local", wide: false, nam
 // and last node, so that a piece joins up with its neighbors. Each step ends with
 // the number of the leg it's on.
 export function follow(graph, line, { gap = 160, reach = 70, choices = 6, pull = 5, loose = false, fussy = loose ? 2 : 0.5, exact = false, from: first = null, to: final = null } = {}) {
-  const stops = loose ? line : spaced(line, gap), off = lineIndex([line]);
+  const shape = exact ? new Set(simplify(line, 10)) : null; // or small detours would be skipped
+  const stops = loose ? line : exact ? spaced(line, gap, (i) => shape.has(line[i])) : spaced(line, gap), off = lineIndex([line]);
   const furthest = loose ? 5 * Math.max(300, ...line.slice(1).map((p, i) => meters(line[i], p))) : gap * 14;
   const memo = new Map();
   const weigh = loose ? () => 1 : (v) => {
     if (!memo.has(v)) memo.set(v, 1 + Math.min(4, (Math.max(0, off(graph.nodes[v]) - 15) / 35) ** 2));
     return memo.get(v);
   };
-  // A route would save a little by stopping short of these, so being off the
-  // line there counts double.
+  // A route would save a little by stopping short of the corners that give the
+  // line its shape, so being off the line there counts double.
   const meant = exact ? line.filter((p, i) => !i || i === line.length - 1 || turnsBack(line[i - 1], p, line[i + 1])) : [];
   if (exact && stops[stops.length - 1] !== line[line.length - 1]) stops.push(line[line.length - 1]);
   for (const p of meant) cornerAt(graph, p, reach);
-  let stages = stops.map((p) => nearest(graph, p, reach, choices).map(([v, away]) => [v, meant.includes(p) ? 2 * away : away]));
+  let stages = stops.map((p) => nearest(graph, p, reach, choices).map(([v, away]) => [v, shape?.has(p) ? 2 * away : away]));
   if (first !== null) stages[0] = [[first, 0]];
   if (final !== null) stages[stages.length - 1] = [[final, 0]];
   const skipped = stages.filter((s) => !s.length).length, legs = stages.flatMap((s, i) => (s.length ? [i - 1] : []));
